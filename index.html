@@ -97,38 +97,39 @@
             opacity: 0;
             animation: titleCharReveal 1.4s cubic-bezier(0.22, 1, 0.36, 1) 6.2s forwards;
         }
-	/* 手機安全邊距與防誤觸延遲 */
-	html, body {
-   	 	overflow-x: hidden;
-    		-webkit-tap-highlight-color: transparent;
-   		 touch-action: manipulation;
-    		padding-top: env(safe-area-inset-top);
-   		 padding-bottom: env(safe-area-inset-bottom);
-    		padding-left: env(safe-area-inset-left);
-    		padding-right: env(safe-area-inset-right);
-	}
 
-	/* 動態視口高度，避免手機瀏覽器工具列遮擋底部按鈕 */
-	.min-h-screen-safe {
-    		min-height: 100vh;
-   		 min-height: 100dvh;
-	}
+        /* 手機安全邊距與防誤觸延遲 */
+        html, body {
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+            padding-top: env(safe-area-inset-top);
+            padding-bottom: env(safe-area-inset-bottom);
+            padding-left: env(safe-area-inset-left);
+            padding-right: env(safe-area-inset-right);
+        }
 
-	/* 手機橫向模式（Landscape）高度緊湊化，避免橫拿時按鈕被切掉 */
-	@media (max-height: 500px) and (orientation: landscape) {
- 	   #scene-art-frame {
-    	    max-height: 36dvh;
-      	  aspect-ratio: 21 / 9;
- 	   }
-   	 #dialogue-box {
-        	padding: 0.65rem 1rem;
-    		}
-    	#dialogue-text {
-        	min-height: 44px;
-        	font-size: 0.95rem;
-       		line-height: 1.5;
-   	 }
-}
+        /* 動態視口高度，避免手機瀏覽器工具列遮擋底部按鈕 */
+        .min-h-screen-safe {
+            min-height: 100vh;
+            min-height: 100dvh;
+        }
+
+        /* 手機橫向模式（Landscape）高度緊湊化，避免橫拿時按鈕被切掉 */
+        @media (max-height: 500px) and (orientation: landscape) {
+            #scene-art-frame {
+                max-height: 36dvh;
+                aspect-ratio: 21 / 9;
+            }
+            #dialogue-box {
+                padding: 0.65rem 1rem;
+            }
+            #dialogue-text {
+                min-height: 44px;
+                font-size: 0.95rem;
+                line-height: 1.5;
+            }
+        }
     </style>
 </head>
 <body class="min-h-screen-safe flex flex-col items-center justify-between px-3 py-3 sm:p-6 md:p-8 bg-slate-950 text-stone-100 relative">
@@ -163,7 +164,7 @@
             </h1>
 
             <div id="start-enter-btn-wrap" class="mt-12 sm:mt-16 enter-dream-btn-anim flex flex-col items-center gap-4">
-                <button onclick="enterDream()" class="font-lishu group relative px-10 sm:px-14 py-3.5 sm:py-4 rounded-full border border-amber-200/80 bg-slate-950/55 hover:bg-amber-500/35 backdrop-blur-md text-amber-100 text-xl sm:text-2xl font-bold tracking-[0.45em] pl-[1.65em] shadow-[0_4px_30px_rgba(0,0,0,0.75)] hover:shadow-[0_0_45px_rgba(251,191,36,0.55)] transition-all duration-500 hover:scale-105">
+                <button onclick="enterDream()" class="font-lishu group relative px-10 sm:px-14 py-3.5 sm:py-4 rounded-full border border-amber-200/80 bg-slate-950/55 hover:bg-amber-500/35 backdrop-blur-md text-amber-100 text-xl sm:text-2xl font-bold tracking-[0.45em] pl-[1.65em] shadow-[0_4px_30px_rgba(0,0,0,0.75)] hover:shadow-[0_0_45px_rgba(251,191,36,0.55)] transition-all duration-500 hover:scale-105 cursor-pointer">
                     入夢
                 </button>
             </div>
@@ -342,14 +343,8 @@
 
     <script>
         const apiKey = "";
-
-        // 你也可以在這裡直接填入自己製作的本地圖片與配音檔路徑（打包作業用）
-        const customSceneImages = {
-            // 範例： "scene1": "./images/taixu.png"
-        };
-        const customLineAudios = {
-            // 範例（數字為台詞順序索引 0, 1, 2...）： 0: "./audio/line_0.mp3"
-        };
+        const customSceneImages = {};
+        const customLineAudios = {};
 
         /**
          * ==========================================
@@ -409,7 +404,7 @@
                 gameBgmAudio.play().catch(() => {});
             }
             initAudio();
-        	}
+        }
 
         function stopGameBgm() {
             if (gameBgmAudio && !gameBgmAudio.paused) {
@@ -435,7 +430,7 @@
                 if (typeof Tone !== "undefined") await Tone.start();
                 initAudio();
                 initGameBgmAudio();
-                if (gameBgmUsingFile && gameBgmAudio) {
+                if (gameBgmAudio) {
                     gameBgmAudio.play().catch(() => {});
                 }
                 icon.textContent = "🔊";
@@ -463,7 +458,7 @@
 
         /**
          * ==========================================
-         * 開頭與結尾背景音樂控制（支援 ./音樂 與五聲音階空靈琴音）
+         * 開頭與結尾背景音樂控制（./音檔/123）
          * ==========================================
          */
         let screenBgmEnabled = true;
@@ -583,10 +578,9 @@
             }
         }
 
-        // 瀏覽器自動播放解鎖：首次點擊或按鍵時自動啟動首頁或結尾配樂
         function unlockScreenBgmOnInteraction() {
             if (isScreenBgmActive && screenBgmEnabled) {
-                if (screenBgmUsingFile && screenBgmAudio && screenBgmAudio.paused) {
+                if (screenBgmAudio && screenBgmAudio.paused) {
                     screenBgmAudio.play().catch(() => {});
                 } else if (!screenBgmUsingFile && !screenBgmTimer) {
                     startAmbientPentatonicLoop();
@@ -630,7 +624,6 @@
 
         async function speakCurrentLine(forcePlay = false) {
             if (!voiceEnabled && !forcePlay) return;
-            // 停留在遊戲首頁或結束頁時不播放對白配音
             const startOverlay = document.getElementById('start-screen-overlay');
             const endOverlay = document.getElementById('ending-screen-overlay');
             if ((startOverlay && !startOverlay.classList.contains('hidden')) ||
@@ -644,7 +637,6 @@
             stopCurrentVoice();
             const waveEl = document.getElementById('voice-wave');
 
-            // 1. 優先播放自製音檔
             if (customLineAudios[currentIndex]) {
                 try {
                     waveEl.classList.remove('hidden');
@@ -667,12 +659,10 @@
                 }
             }
 
-            // 主角（你）不播放配音
             if (item.speaker === "主角") {
                 return;
             }
 
-            // 2. 僅依劇本編號讀取本地 ./音檔/（編號） ，無 AI 或系統語音合成備援
             if (item.audioCode) {
                 waveEl.classList.remove('hidden');
                 waveEl.classList.add('flex');
@@ -685,8 +675,8 @@
         }
 
         const resolvedAudioUrlCache = new Map();
-        let detectedAudioExt = null; // 記住已成功載入的音檔副檔名
-        let detectedImageExt = null; // 記住已成功載入的圖片副檔名
+        let detectedAudioExt = null;
+        let detectedImageExt = null;
 
         function tryPlayLocalAudioCode(code, item, waveEl) {
             const trimmedCode = String(parseInt(code, 10));
@@ -737,51 +727,19 @@
             });
         }
 
-        const sceneImagePrompts = {
-            "scene1": "Traditional Chinese ink wash and gongbi painting, ethereal Land of Illusion surrounded by clouds, grand vermilion Chinese archway with gold plaque, dreamy celestial atmosphere, no text, masterpiece",
-            "scene2_title": "Traditional Chinese landscape ink painting of misty Chaohu Lake at dawn, a small ancient temple on a hill by the water, serene atmosphere, no text",
-            "scene2_road": "Ancient Chinese dirt road beside a misty lake, a wooden horse-drawn carriage traveling toward a small lakeside temple, warm sunset ink wash style, no text",
-            "scene3_temple": "Interior of an ancient Chinese temple, wise old temple keeper presenting a carved cypress wood pillow with a tiny hairline crack to a young scholar, warm candlelight, no text",
-            "scene4_dream_palace": "Magnificent golden Chinese celestial palaces behind grand vermilion gates, clouds and golden light, traditional Chinese painting style, no text",
-            "scene4_dream_wedding": "Traditional ancient Chinese wedding chamber with red silk lanterns, groom and bride in ornate red wedding robes with red veil, warm festive atmosphere, no text",
-            "scene4_dream_court": "Grand ancient Chinese imperial throne hall, scholar official kneeling before golden steps receiving an imperial edict, majestic painting, no text",
-            "scene4_dream_fall": "Bleak snowy mountain exile road in ancient China, lonely elderly exiled official walking in cold wind, melancholic ink wash painting, no text",
-            "scene5_return": "Ethereal celestial pavilion in clouds, a fairy goddess in flowing silk robes holding a wooden ruler looking at a bewildered spirit, Chinese fantasy art, no text",
-            "scene6_title": "Bustling Tang dynasty street in Kaiyuan era at dusk, warm lanterns, peaceful prosperous ancient Chinese town, ink and color painting, no text",
-            "scene6_inn": "Ancient Tang dynasty roadside inn interior, a Taoist priest offering a blue-glazed porcelain pillow with holes at both ends to a weary young traveler, steaming stove in background, no text",
-            "scene7_dream_rise": "Grand Tang dynasty chancellor mansion and imperial court, high-ranking official in crimson robes surrounded by honor guards, splendid traditional Chinese painting, no text",
-            "scene7_dream_execution": "Dramatic stormy ancient Chinese execution ground, tragic downfall, dark ink wash and dramatic lighting, no text",
-            "scene7_wake": "Quiet Tang dynasty inn room, white steam rising from a bamboo steamer of yellow millet porridge on a stove, peaceful awakening, no text",
-            "scene8_return": "Misty celestial Land of Illusion, fairy holding a wooden ferule amidst swirling clouds, ethereal Chinese ink painting, no text",
-            "scene9_title": "Ancient Tang dynasty courtyard with a giant gnarled old scholar tree, stone table with wine jars under evening sky, traditional Chinese painting, no text",
-            "scene9_tree": "Three ancient Chinese friends drinking wine beneath a massive old scholar tree at twilight, fallen petals and wine cups, warm nostalgic ink style, no text",
-            "scene10_palace": "Mystical grand ancient city gate emerging from inside a giant hollow tree trunk, royal chariot arriving, surreal Chinese fantasy painting, no text",
-            "scene10_nanke": "Prosperous ancient Chinese governor prefecture in Nanke, peaceful town with happy citizens, lush green trees and rivers, traditional painting, no text",
-            "scene11_war_grief": "Melancholic ancient Chinese palace chamber with white mourning drapes and rain outside, tragic farewell, expressive ink wash painting, no text",
-            "scene12_anthill": "Close-up of exposed roots beneath a massive old scholar tree revealing an intricate underground ant colony tunnel system in warm sunlight, traditional Chinese illustration, no text",
-            "scene13_return": "Serene celestial archway in the Land of Illusion bathed in pure silver moonlight, clouds parting, tranquil Chinese ink painting, no text",
-            "scene13_stone": "Minimalist monochrome Chinese ink wash painting of a solitary large weathered boulder resting peacefully on the summit of Qinggeng Peak above a sea of clouds, zen stillness, no text"
-        };
-
         const generatedSceneImages = new Map();
-        const pendingImageRequests = new Set();
         let currentDisplayedScene = "";
         let activeImageCode = null;
         const resolvedImageUrlCache = new Map();
 
         function loadLocalImageByCode(code, imgEl, loadingPill) {
+            const defaultExts = [".png", ".PNG", ".jpg", ".JPG", ".jpeg", ".JPEG", ".webp", ""];
+            const orderedExts = detectedImageExt
+                ? [detectedImageExt, ...defaultExts.filter(e => e !== detectedImageExt)]
+                : defaultExts;
             const candidates = resolvedImageUrlCache.has(code)
                 ? [resolvedImageUrlCache.get(code)]
-                : [
-                    `./圖片/${code}.png`,
-                    `./圖片/${code}.PNG`,
-                    `./圖片/${code}.jpg`,
-                    `./圖片/${code}.JPG`,
-                    `./圖片/${code}.jpeg`,
-                    `./圖片/${code}.JPEG`,
-                    `./圖片/${code}.webp`,
-                    `./圖片/${code}`
-                ];
+                : orderedExts.map(ext => `./圖片/${code}${ext}`);
 
             return new Promise((resolve) => {
                 let idx = 0;
@@ -795,6 +753,10 @@
                     const tester = new Image();
                     tester.onload = () => {
                         resolvedImageUrlCache.set(code, rawSrc);
+                        if (!detectedImageExt) {
+                            const dotIdx = rawSrc.lastIndexOf(".");
+                            if (dotIdx > 6) detectedImageExt = rawSrc.slice(dotIdx);
+                        }
                         if (activeImageCode === code) {
                             imgEl.src = encodedSrc;
                             imgEl.classList.remove('hidden');
@@ -819,27 +781,17 @@
                 activeImageCode = explicitImageCode;
             }
 
-            // 1. 優先顯示工作台上傳的自訂圖片
             if (customSceneImages[sceneKey]) {
                 imgEl.src = customSceneImages[sceneKey];
                 imgEl.classList.remove('hidden');
                 requestAnimationFrame(() => imgEl.classList.remove('opacity-0'));
-                loadingPill.classList.add('hidden');
+                if (loadingPill) loadingPill.classList.add('hidden');
                 return;
             }
 
-            // 2. 讀取劇本指定的 ./圖片/（編號） （在出現下一個新圖片編號前皆維持顯示）
             if (activeImageCode) {
                 const loaded = await loadLocalImageByCode(activeImageCode, imgEl, loadingPill);
                 if (loaded) return;
-            }
-
-            if (generatedSceneImages.has(sceneKey)) {
-                imgEl.src = generatedSceneImages.get(sceneKey);
-                imgEl.classList.remove('hidden');
-                requestAnimationFrame(() => imgEl.classList.remove('opacity-0'));
-                loadingPill.classList.add('hidden');
-                return;
             }
 
             imgEl.classList.add('opacity-0');
@@ -848,53 +800,11 @@
                     imgEl.classList.add('hidden');
                 }
             }, 300);
-
-            const prompt = sceneImagePrompts[sceneKey];
-            if (!prompt || !apiKey || pendingImageRequests.has(sceneKey)) return;
-
-            pendingImageRequests.add(sceneKey);
-            loadingPill.classList.remove('hidden');
-
-            try {
-                const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image:generateContent?key=${apiKey}`;
-                const payload = {
-                    contents: [{ parts: [{ text: prompt }] }],
-                    generationConfig: {
-                        responseModalities: ["IMAGE"],
-                        imageConfig: { aspectRatio: "16:9" }
-                    }
-                };
-                const data = await fetchWithBackoff(endpoint, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify(payload)
-                }, 1);
-
-                const parts = data?.candidates?.[0]?.content?.parts || [];
-                const imagePart = parts.find(p => p.inlineData?.data);
-                if (imagePart) {
-                    const mimeType = imagePart.inlineData.mimeType || "image/png";
-                    const dataUrl = `data:${mimeType};base64,${imagePart.inlineData.data}`;
-                    generatedSceneImages.set(sceneKey, dataUrl);
-                    if (currentDisplayedScene === sceneKey) {
-                        imgEl.src = dataUrl;
-                        imgEl.classList.remove('hidden');
-                        requestAnimationFrame(() => imgEl.classList.remove('opacity-0'));
-                    }
-                }
-            } catch (e) {
-                // 若無法連線至 AI 生圖則平滑維持古風 SVG 向量水墨插畫
-            } finally {
-                pendingImageRequests.delete(sceneKey);
-                if (currentDisplayedScene === sceneKey) {
-                    loadingPill.classList.add('hidden');
-                }
-            }
         }
 
         /**
          * ==========================================
-         * 3. 場景視覺與古風水墨插畫配置
+         * 3. 場景視覺與古風水墨插畫配置（原版）
          * ==========================================
          */
         const sceneConfigs = {
@@ -1144,7 +1054,7 @@
 
         /**
          * ==========================================
-         * 4. 完整逐句劇本資料（依「古典小說期末改編（圖片音檔版本）.docx」定稿）
+         * 4. 完整逐句劇本資料（100% 保留你原本貼出的 scriptLines）
          * ==========================================
          */
         const scriptLines = [
@@ -2198,7 +2108,7 @@
 
         /**
          * ==========================================
-         * 5. 畫面渲染與分支推進控制
+         * 5. 畫面渲染與分支推進控制（原版）
          * ==========================================
          */
         let currentIndex = 0;
@@ -2224,7 +2134,7 @@
 
             const config = sceneConfigs[item.scene] || sceneConfigs["scene13_return"];
 
-            document.body.className = `min-h-screen flex flex-col items-center justify-between p-4 sm:p-6 md:p-8 transition-colors duration-1000 relative ${config.bgClass}`;
+            document.body.className = `min-h-screen-safe flex flex-col items-center justify-between px-3 py-3 sm:p-6 md:p-8 transition-colors duration-1000 relative ${config.bgClass}`;
             document.getElementById('bg-mist').style.background = config.mist;
             document.getElementById('scene-badge').textContent = config.title;
             const pct = Math.min(100, Math.round(((currentIndex + 1) / scriptLines.length) * 100));
@@ -2452,12 +2362,10 @@
             const img79Overlay = document.getElementById('ending-image79-overlay');
             const img79El = document.getElementById('ending-image79-img');
 
-            // 1. 畫面漸漸變白
             whiteoutOverlay.classList.remove('opacity-0');
             whiteoutText.classList.remove('opacity-0');
 
             setTimeout(() => {
-                // 2. 在白幕中顯示全版面圖片79（./圖片/79）
                 img79El.classList.add('hidden', 'opacity-0');
                 img79Overlay.classList.remove('pointer-events-none');
                 requestAnimationFrame(() => {
@@ -2534,7 +2442,6 @@
             const startVideo = document.getElementById('start-bg-video');
             if (startVideo) startVideo.play().catch(() => {});
 
-            // 重新觸發標題逐字漸現與入夢按鈕動畫
             startOverlay.querySelectorAll('.title-char, #start-enter-btn-wrap').forEach(el => {
                 el.style.animation = 'none';
                 void el.offsetWidth;
