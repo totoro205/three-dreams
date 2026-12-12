@@ -774,8 +774,11 @@
                 ? [resolvedImageUrlCache.get(code)]
                 : [
                     `./圖片/${code}.png`,
+                    `./圖片/${code}.PNG`,
                     `./圖片/${code}.jpg`,
+                    `./圖片/${code}.JPG`,
                     `./圖片/${code}.jpeg`,
+                    `./圖片/${code}.JPEG`,
                     `./圖片/${code}.webp`,
                     `./圖片/${code}`
                 ];
@@ -787,20 +790,21 @@
                         resolve(false);
                         return;
                     }
-                    const src = candidates[idx++];
+                    const rawSrc = candidates[idx++];
+                    const encodedSrc = encodeURI(rawSrc);
                     const tester = new Image();
                     tester.onload = () => {
-                        resolvedImageUrlCache.set(code, src);
+                        resolvedImageUrlCache.set(code, rawSrc);
                         if (activeImageCode === code) {
-                            imgEl.src = src;
+                            imgEl.src = encodedSrc;
                             imgEl.classList.remove('hidden');
                             requestAnimationFrame(() => imgEl.classList.remove('opacity-0'));
-                            loadingPill.classList.add('hidden');
+                            if (loadingPill) loadingPill.classList.add('hidden');
                         }
                         resolve(true);
                     };
                     tester.onerror = () => tryNext();
-                    tester.src = src;
+                    tester.src = encodedSrc;
                 };
                 tryNext();
             });
