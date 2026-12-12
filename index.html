@@ -1,0 +1,2572 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>一夢一浮生，三夢悟菩提</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Long+Cang&family=Noto+Serif+TC:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        body, button, input, select, textarea {
+            font-family: 'LiSu', '隸書', 'STLiti', '華文隸書', 'SimLi', 'Baoli TC', 'Baoli SC', 'HanziPen TC', 'Noto Serif TC', serif;
+            transition: background-color 1.2s ease, color 1.2s ease;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        /* 標題與牌樓專用隸書字體 */
+        .font-lishu {
+            font-family: 'LiSu', '隸書', 'STLiti', '華文隸書', 'SimLi', 'Baoli TC', 'Baoli SC', 'Noto Serif TC', serif;
+        }
+
+        /* 雲霧飄渺動畫 */
+        @keyframes mistDrift {
+            0% { transform: translate(-4%, -2%) scale(1.03); opacity: 0.45; }
+            50% { transform: translate(4%, 2%) scale(1.08); opacity: 0.7; }
+            100% { transform: translate(-4%, -2%) scale(1.03); opacity: 0.45; }
+        }
+        .mist-overlay {
+            animation: mistDrift 16s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        /* 文字淡入上浮 */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-up {
+            animation: fadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* 警幻仙子敲頭震動特效 */
+        @keyframes bonkShake {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            15% { transform: translate(-10px, -8px) rotate(-2deg); }
+            30% { transform: translate(10px, 6px) rotate(2deg); }
+            45% { transform: translate(-8px, 4px) rotate(-1deg); }
+            60% { transform: translate(8px, -4px) rotate(1deg); }
+            75% { transform: translate(-4px, 2px) rotate(0deg); }
+        }
+        .animate-hit {
+            animation: bonkShake 0.55s ease-in-out;
+        }
+
+        /* 牌樓微光 */
+        @keyframes archwayGlow {
+            0%, 100% { box-shadow: 0 0 25px rgba(225, 29, 72, 0.25); }
+            50% { box-shadow: 0 0 45px rgba(251, 191, 36, 0.45); }
+        }
+        .archway-glow {
+            animation: archwayGlow 5s ease-in-out infinite;
+        }
+
+        /* 對話框毛玻璃 */
+        .dialogue-glass {
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+        }
+
+        /* 音波跳動動畫 */
+        @keyframes soundWave {
+            0%, 100% { height: 4px; }
+            50% { height: 14px; }
+        }
+        .wave-bar {
+            width: 3px;
+            border-radius: 9999px;
+            background-color: #fbbf24;
+            animation: soundWave 0.6s ease-in-out infinite;
+        }
+        .wave-bar:nth-child(2) { animation-delay: 0.15s; }
+        .wave-bar:nth-child(3) { animation-delay: 0.3s; }
+
+        /* 首頁主標題逐字漸現動畫 */
+        @keyframes titleCharReveal {
+            0% { opacity: 0; transform: translateY(14px) scale(0.95); filter: blur(5px); }
+            100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+        }
+        .title-char {
+            display: inline-block;
+            opacity: 0;
+            animation: titleCharReveal 1.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        .enter-dream-btn-anim {
+            opacity: 0;
+            animation: titleCharReveal 1.4s cubic-bezier(0.22, 1, 0.36, 1) 6.2s forwards;
+        }
+	/* 手機安全邊距與防誤觸延遲 */
+	html, body {
+   	 	overflow-x: hidden;
+    		-webkit-tap-highlight-color: transparent;
+   		 touch-action: manipulation;
+    		padding-top: env(safe-area-inset-top);
+   		 padding-bottom: env(safe-area-inset-bottom);
+    		padding-left: env(safe-area-inset-left);
+    		padding-right: env(safe-area-inset-right);
+	}
+
+	/* 動態視口高度，避免手機瀏覽器工具列遮擋底部按鈕 */
+	.min-h-screen-safe {
+    		min-height: 100vh;
+   		 min-height: 100dvh;
+	}
+
+	/* 手機橫向模式（Landscape）高度緊湊化，避免橫拿時按鈕被切掉 */
+	@media (max-height: 500px) and (orientation: landscape) {
+ 	   #scene-art-frame {
+    	    max-height: 36dvh;
+      	  aspect-ratio: 21 / 9;
+ 	   }
+   	 #dialogue-box {
+        	padding: 0.65rem 1rem;
+    		}
+    	#dialogue-text {
+        	min-height: 44px;
+        	font-size: 0.95rem;
+       		line-height: 1.5;
+   	 }
+}
+    </style>
+</head>
+<body class="min-h-screen-safe flex flex-col items-center justify-between px-3 py-3 sm:p-6 md:p-8 bg-slate-950 text-stone-100 relative">
+
+    <!-- 遊戲首頁（Start Screen） -->
+    <div id="start-screen-overlay" class="fixed inset-0 z-50 bg-slate-950 flex flex-col items-center justify-center overflow-hidden transition-opacity duration-1000">
+        <!-- 首頁右上角音樂開關 -->
+        <button id="start-bgm-btn" onclick="toggleScreenBgm()" class="absolute top-5 right-5 z-20 px-3.5 py-1.5 rounded-full border border-amber-200/35 bg-slate-950/50 hover:bg-amber-500/25 backdrop-blur-md text-amber-100/90 text-xs sm:text-sm tracking-widest transition flex items-center gap-1.5">
+            <span class="bgm-icon">🎵</span>
+            <span class="bgm-label">配樂：開</span>
+        </button>
+
+        <!-- 全版面背景影片（預設讀取 ./開頭 及常見副檔名） -->
+        <video id="start-bg-video" autoplay loop muted playsinline class="absolute inset-0 w-full h-full object-cover opacity-90">
+            <source src="./開頭.mp4" type="video/mp4">
+            <source src="./開頭.mov" type="video/quicktime">
+            <source src="./開頭.webm" type="video/webm">
+            <source src="./開頭">
+        </video>
+        <!-- 針對雲海奇峰畫面優化的柔和暗角遮罩，確保白霧背景下的文字依然清晰 -->
+        <div class="absolute inset-0 bg-gradient-to-b from-slate-950/65 via-slate-900/45 to-slate-950/80 pointer-events-none"></div>
+
+        <!-- 首頁中央標題與入夢按鈕 -->
+        <div class="relative z-10 flex flex-col items-center text-center px-6 max-w-4xl">
+            <h1 id="start-main-title" class="font-lishu text-3xl sm:text-5xl md:text-6xl font-bold tracking-[0.24em] text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.95)] leading-relaxed sm:leading-normal flex flex-col sm:flex-row items-center justify-center">
+                <span>
+                    <span class="title-char" style="animation-delay: 0.5s;">一</span><span class="title-char" style="animation-delay: 0.95s;">夢</span><span class="title-char" style="animation-delay: 1.4s;">一</span><span class="title-char" style="animation-delay: 1.85s;">浮</span><span class="title-char" style="animation-delay: 2.3s;">生</span><span class="title-char" style="animation-delay: 2.75s;">，</span>
+                </span>
+                <span class="mt-2 sm:mt-0">
+                    <span class="title-char" style="animation-delay: 3.55s;">三</span><span class="title-char" style="animation-delay: 4.0s;">夢</span><span class="title-char" style="animation-delay: 4.45s;">悟</span><span class="title-char" style="animation-delay: 4.9s;">菩</span><span class="title-char" style="animation-delay: 5.35s;">提</span>
+                </span>
+            </h1>
+
+            <div id="start-enter-btn-wrap" class="mt-12 sm:mt-16 enter-dream-btn-anim flex flex-col items-center gap-4">
+                <button onclick="enterDream()" class="font-lishu group relative px-10 sm:px-14 py-3.5 sm:py-4 rounded-full border border-amber-200/80 bg-slate-950/55 hover:bg-amber-500/35 backdrop-blur-md text-amber-100 text-xl sm:text-2xl font-bold tracking-[0.45em] pl-[1.65em] shadow-[0_4px_30px_rgba(0,0,0,0.75)] hover:shadow-[0_0_45px_rgba(251,191,36,0.55)] transition-all duration-500 hover:scale-105">
+                    入夢
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 遊戲結束頁面（Ending Screen） -->
+    <div id="ending-screen-overlay" class="hidden fixed inset-0 z-50 bg-slate-950 flex flex-col items-center justify-center overflow-hidden opacity-0 transition-opacity duration-1000">
+        <!-- 結束頁右上角音樂開關 -->
+        <button id="ending-bgm-btn" onclick="toggleScreenBgm()" class="absolute top-5 right-5 z-20 px-3.5 py-1.5 rounded-full border border-amber-200/35 bg-slate-950/50 hover:bg-amber-500/25 backdrop-blur-md text-amber-100/90 text-xs sm:text-sm tracking-widest transition flex items-center gap-1.5">
+            <span class="bgm-icon">🎵</span>
+            <span class="bgm-label">配樂：開</span>
+        </button>
+
+        <video id="ending-bg-video" autoplay loop muted playsinline class="absolute inset-0 w-full h-full object-cover opacity-80">
+            <source src="./開頭.mp4" type="video/mp4">
+            <source src="./開頭.mov" type="video/quicktime">
+            <source src="./開頭.webm" type="video/webm">
+            <source src="./開頭">
+        </video>
+        <div class="absolute inset-0 bg-gradient-to-b from-slate-950/70 via-slate-900/55 to-slate-950/85 pointer-events-none"></div>
+        <div class="relative z-10 flex flex-col items-center text-center px-6 max-w-3xl space-y-6">
+            <h2 class="font-lishu text-3xl sm:text-5xl font-bold tracking-[0.28em] text-white drop-shadow-[0_4px_20px_rgba(0,0,0,0.9)]">
+                一夢一浮生，三夢悟菩提
+            </h2>
+            <p class="text-base sm:text-lg text-stone-200/90 leading-loose tracking-widest max-w-xl">
+                雲霧散盡，青埂峰巔唯有巨石靜默如初。<br/>
+                焦湖、黃粱、南柯三夢已破，萬境歸空，回復本質。
+            </p>
+
+            <div class="flex flex-wrap justify-center gap-3 pt-4">
+                <button onclick="closeEndingAndJump('scene2_title', '輪迴一：焦湖廟祝')"
+                        class="px-5 py-2.5 rounded-full bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-amber-100 text-xs sm:text-sm tracking-widest backdrop-blur-md transition">
+                    ↻ 重溫輪迴一：焦湖
+                </button>
+                <button onclick="closeEndingAndJump('scene6_title', '輪迴二：枕中記')"
+                        class="px-5 py-2.5 rounded-full bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-400/50 text-cyan-100 text-xs sm:text-sm tracking-widest backdrop-blur-md transition">
+                    ↻ 重溫輪迴二：枕中記
+                </button>
+                <button onclick="closeEndingAndJump('scene9_title', '輪迴三：南柯太守傳')"
+                        class="px-5 py-2.5 rounded-full bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/50 text-emerald-100 text-xs sm:text-sm tracking-widest backdrop-blur-md transition">
+                    ↻ 重溫輪迴三：南柯
+                </button>
+            </div>
+
+            <div class="pt-4">
+                <button onclick="returnToStartScreen()"
+                        class="px-8 py-3 rounded-full bg-white/10 hover:bg-white/20 border border-amber-300/50 text-amber-100 text-sm sm:text-base font-bold tracking-[0.35em] pl-[1.35em] backdrop-blur-md transition">
+                    返回首頁
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 背景環境光與雲霧 -->
+    <div id="bg-mist" class="fixed inset-0 mist-overlay z-0" style="background: radial-gradient(circle at 50% 25%, rgba(148,163,184,0.22), transparent 68%);"></div>
+
+    <!-- 眼前一黑轉場遮罩 -->
+    <div id="blackout-overlay" class="fixed inset-0 bg-black z-40 opacity-0 pointer-events-none transition-opacity duration-500 flex items-center justify-center">
+        <span id="blackout-text" class="text-stone-400 tracking-[0.5em] text-lg sm:text-xl font-light opacity-0 transition-opacity duration-300">歲月流轉……</span>
+    </div>
+
+    <!-- 雲霧變白轉場遮罩 -->
+    <div id="whiteout-overlay" class="fixed inset-0 bg-stone-100 z-40 opacity-0 pointer-events-none transition-opacity duration-700 flex items-center justify-center">
+        <span id="whiteout-text" class="text-stone-700 tracking-[0.5em] text-lg sm:text-xl font-semibold opacity-0 transition-opacity duration-300">雲霧漸起……</span>
+    </div>
+
+    <!-- 全版面章節片頭（輪迴一、輪迴二、輪迴三） -->
+    <div id="fullscreen-chapter-overlay" onclick="nextLine()" class="fixed inset-0 z-30 bg-white cursor-pointer flex items-center justify-center overflow-hidden opacity-0 pointer-events-none transition-opacity duration-1000 ease-in-out">
+        <img id="fullscreen-chapter-img" alt="章節全版面插畫" class="hidden absolute inset-0 w-full h-full object-contain sm:object-cover z-10 opacity-0 transition-opacity duration-1000 ease-in-out" />
+        <div class="absolute bottom-6 right-6 z-20 px-4 py-2 rounded-full bg-black/60 backdrop-blur-md border border-white/20 text-xs sm:text-sm text-amber-200 tracking-widest flex items-center gap-2">
+            <span>點擊畫面繼續</span>
+            <span class="animate-bounce">▼</span>
+        </div>
+    </div>
+
+    <!-- 結尾全版面圖片79展示層 -->
+    <div id="ending-image79-overlay" onclick="proceedFromImage79ToEnding()" class="fixed inset-0 z-40 bg-white cursor-pointer flex items-center justify-center overflow-hidden opacity-0 pointer-events-none transition-opacity duration-1000 ease-in-out">
+        <img id="ending-image79-img" alt="結尾插畫79" class="hidden absolute inset-0 w-full h-full object-cover z-10 opacity-0 transition-opacity duration-1000 ease-in-out" />
+        <div class="absolute bottom-6 right-6 z-20 px-4 py-2 rounded-full bg-black/60 backdrop-blur-md border border-white/20 text-xs sm:text-sm text-amber-200 tracking-widest flex items-center gap-2">
+            <span>點擊畫面繼續</span>
+            <span class="animate-bounce">▼</span>
+        </div>
+    </div>
+
+    <!-- 頂部狀態列 -->
+    <header class="w-full max-w-4xl flex flex-wrap items-center justify-between gap-2 z-10 border-b border-white/10 pb-3">
+        <div class="flex items-center gap-2 sm:gap-3">
+            <span id="scene-badge" class="px-3 py-1 rounded-full text-xs sm:text-sm tracking-widest border border-amber-400/40 bg-amber-500/10 text-amber-200 font-semibold">
+                序章：太虛幻境
+            </span>
+            <span id="step-counter" class="text-xs opacity-60 tracking-wider">
+                進度：1%
+            </span>
+        </div>
+
+        <div class="flex items-center gap-1.5 sm:gap-2">
+            <button id="voice-btn" onclick="toggleVoice()" class="px-2.5 sm:px-3 py-1.5 rounded-full text-xs border border-white/20 hover:bg-white/10 transition flex items-center gap-1.5" title="開啟或關閉多角色語音配音">
+                <span id="voice-icon">🎙️</span>
+                <span id="voice-label">配音：開</span>
+            </button>
+            <button id="audio-btn" onclick="toggleAudio()" class="px-2.5 sm:px-3 py-1.5 rounded-full text-xs border border-white/20 hover:bg-white/10 transition flex items-center gap-1" title="背景琴音">
+                <span id="audio-icon">🔇</span>
+                <span id="audio-label" class="hidden sm:inline">琴音</span>
+            </button>
+            <button onclick="restartDemo()" class="px-2.5 sm:px-3 py-1.5 rounded-full text-xs border border-white/20 hover:bg-white/10 transition" title="重新開始">
+                ↺ 重來
+            </button>
+        </div>
+    </header>
+
+    <!-- 中央視覺舞台區（AI 場景插畫 + 古典水墨向量基底） -->
+    <main class="w-full max-w-4xl flex-1 flex flex-col items-center justify-center my-3 sm:my-5 z-10 gap-4">
+
+        <!-- 場景插畫畫框 -->
+        <div id="scene-art-frame" class="w-full max-w-2xl aspect-[16/9] max-h-[42dvh] sm:max-h-[48dvh] rounded-2xl border border-amber-200/20 bg-black/40 overflow-hidden relative shadow-2xl flex items-center justify-center">
+            <!-- 載入中提示膠囊 -->
+            <div id="art-loading-pill" class="hidden absolute top-3 right-3 z-20 px-2.5 py-1 rounded-full bg-black/65 border border-amber-300/30 text-[11px] text-amber-200 tracking-wider flex items-center gap-1.5 backdrop-blur-md">
+                <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
+                <span>丹青繪製中…</span>
+            </div>
+
+            <!-- 古風水墨向量插畫基底（即時渲染） -->
+            <div id="visual-backdrop" class="w-full h-full flex items-center justify-center transition-all duration-700">
+                <!-- 由 JS 動態注入對應場景的古風插畫 -->
+            </div>
+
+            <!-- AI 生成場景圖層 -->
+            <img id="scene-generated-img" alt="場景水墨插畫" class="hidden absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 opacity-0 z-10" />
+
+            <!-- 四角古風畫框邊飾 -->
+            <div class="pointer-events-none absolute inset-2 border border-amber-200/15 rounded-xl z-20"></div>
+        </div>
+
+        <!-- 對話與旁白主視窗 -->
+        <div id="dialogue-box" onclick="nextLine()" class="w-full max-w-3xl rounded-2xl border border-white/15 bg-black/45 dialogue-glass p-5 sm:p-7 shadow-2xl cursor-pointer transition-all hover:border-white/30 relative">
+
+            <!-- 說話者名牌 + 單句重播鈕 -->
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div class="flex items-center gap-2">
+                    <div id="speaker-tag" class="flex items-center gap-2 text-sm sm:text-base font-bold tracking-widest text-amber-300">
+                        <span id="speaker-name">旁白</span>
+                        <span id="inner-thought-badge" class="hidden px-2 py-0.5 text-xs rounded bg-sky-500/20 text-sky-300 border border-sky-400/30 font-normal">心聲</span>
+                    </div>
+                    <button id="replay-voice-btn" onclick="event.stopPropagation(); speakCurrentLine(true);" class="px-2 py-0.5 rounded-full text-xs border border-white/15 bg-white/5 hover:bg-white/15 text-stone-300 transition flex items-center gap-1" title="朗讀此句配音">
+                        <span>🔊</span>
+                        <span id="voice-wave" class="hidden items-center gap-0.5 h-3">
+                            <span class="wave-bar"></span>
+                            <span class="wave-bar"></span>
+                            <span class="wave-bar"></span>
+                        </span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 劇本台詞本文 -->
+            <div id="dialogue-text" class="text-base sm:text-lg md:text-xl leading-relaxed sm:leading-loose tracking-wide min-h-[100px] flex items-center">
+                載入中...
+            </div>
+
+            <!-- 底部點擊繼續提示 -->
+            <div id="continue-hint" class="mt-4 flex items-center justify-end gap-2 text-xs opacity-60 tracking-widest">
+                <span>點擊對話框或按空白鍵繼續</span>
+                <span class="animate-bounce">▼</span>
+            </div>
+        </div>
+
+        <!-- 互動選擇區（選項 A / B 與關鍵推進按鈕） -->
+        <div id="choices-area" class="w-full max-w-3xl flex flex-col gap-2.5"></div>
+    </main>
+
+    <!-- 提示訊息框 -->
+    <div id="toast-msg" class="fixed bottom-6 left-1/2 -translate-x-1/2 px-5 py-2.5 rounded-full bg-stone-900/95 border border-amber-400/40 text-amber-100 text-xs sm:text-sm tracking-wider shadow-xl opacity-0 pointer-events-none transition-opacity duration-300 z-50">
+        提示訊息
+    </div>
+
+    <script>
+        const apiKey = "";
+
+        // 你也可以在這裡直接填入自己製作的本地圖片與配音檔路徑（打包作業用）
+        const customSceneImages = {
+            // 範例： "scene1": "./images/taixu.png"
+        };
+        const customLineAudios = {
+            // 範例（數字為台詞順序索引 0, 1, 2...）： 0: "./audio/line_0.mp3"
+        };
+
+        /**
+         * ==========================================
+         * 1. 背景古琴音效（Tone.js）與多角色配音狀態初始化
+         * ==========================================
+         */
+        let audioEnabled = false;
+        let synth = null;
+        const pentatonicNotes = ["C4", "D4", "E4", "G4", "A4", "C5", "D5"];
+        let gameBgmAudio = null;
+        let gameBgmUsingFile = false;
+
+        function initGameBgmAudio() {
+            if (gameBgmAudio) return;
+            const candidates = [
+                "./音檔/124.mp3",
+                "./音檔/124.m4a",
+                "./音檔/124.wav",
+                "./音檔/124.ogg",
+                "./音檔/124"
+            ];
+            let idx = 0;
+            const audio = new Audio();
+            audio.loop = true;
+            audio.volume = 0.4;
+
+            const tryNext = () => {
+                if (idx >= candidates.length) {
+                    gameBgmUsingFile = false;
+                    return;
+                }
+                audio.src = candidates[idx++];
+                audio.load();
+            };
+
+            audio.oncanplaythrough = () => {
+                gameBgmUsingFile = true;
+                if (audioEnabled && !isScreenBgmActive && audio.paused) {
+                    audio.play().catch(() => {});
+                }
+            };
+            audio.onerror = () => tryNext();
+            gameBgmAudio = audio;
+            tryNext();
+        }
+
+        function startGameBgm() {
+            audioEnabled = true;
+            const icon = document.getElementById('audio-icon');
+            const label = document.getElementById('audio-label');
+            if (icon) icon.textContent = "🔊";
+            if (label) label.textContent = "配樂：開";
+            initGameBgmAudio();
+            if (gameBgmUsingFile && gameBgmAudio) {
+                gameBgmAudio.play().catch(() => {});
+            } else {
+                initAudio();
+            }
+        }
+
+        function stopGameBgm() {
+            if (gameBgmAudio && !gameBgmAudio.paused) {
+                gameBgmAudio.pause();
+            }
+        }
+
+        function initAudio() {
+            if (!synth && typeof Tone !== "undefined") {
+                synth = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: "sine" },
+                    envelope: { attack: 0.08, decay: 0.6, sustain: 0.15, release: 1.8 }
+                }).toDestination();
+                synth.volume.value = -12;
+            }
+        }
+
+        async function toggleAudio() {
+            audioEnabled = !audioEnabled;
+            const icon = document.getElementById('audio-icon');
+            const label = document.getElementById('audio-label');
+            if (audioEnabled) {
+                if (typeof Tone !== "undefined") await Tone.start();
+                initAudio();
+                initGameBgmAudio();
+                if (gameBgmUsingFile && gameBgmAudio) {
+                    gameBgmAudio.play().catch(() => {});
+                }
+                icon.textContent = "🔊";
+                if (label) label.textContent = "配樂：開";
+                playNote();
+                showToast("已開啟遊戲背景音樂");
+            } else {
+                stopGameBgm();
+                icon.textContent = "🔇";
+                if (label) label.textContent = "配樂：關";
+                showToast("已關閉遊戲背景音樂");
+            }
+        }
+
+        function playNote() {
+            if (!audioEnabled || !synth || gameBgmUsingFile) return;
+            const note = pentatonicNotes[Math.floor(Math.random() * pentatonicNotes.length)];
+            synth.triggerAttackRelease(note, "2n");
+        }
+
+        function playHitSound() {
+            if (!audioEnabled || !synth) return;
+            synth.triggerAttackRelease("C3", "8n");
+        }
+
+        /**
+         * ==========================================
+         * 開頭與結尾背景音樂控制（支援 ./音樂 與五聲音階空靈琴音）
+         * ==========================================
+         */
+        let screenBgmEnabled = true;
+        let screenBgmAudio = null;
+        let screenBgmUsingFile = false;
+        let screenBgmTimer = null;
+        let screenBgmSynth = null;
+        let isScreenBgmActive = false;
+        const bgmMelodyNotes = ["E4", "G4", "A4", "B4", "D5", "E5", "D5", "B4", "A4", "G4"];
+        let bgmMelodyStep = 0;
+
+        function updateScreenBgmButtons() {
+            document.querySelectorAll('.bgm-icon').forEach(el => {
+                el.textContent = screenBgmEnabled ? "🎵" : "🔇";
+            });
+            document.querySelectorAll('.bgm-label').forEach(el => {
+                el.textContent = screenBgmEnabled ? "配樂：開" : "配樂：關";
+            });
+        }
+
+        function initScreenBgmAudio() {
+            if (screenBgmAudio) return;
+            const candidates = [
+                "./音檔/123.mp3",
+                "./音檔/123.m4a",
+                "./音檔/123.wav",
+                "./音檔/123.ogg",
+                "./音檔/123"
+            ];
+            let idx = 0;
+            const audio = new Audio();
+            audio.loop = true;
+            audio.volume = 0.55;
+
+            const tryNext = () => {
+                if (idx >= candidates.length) {
+                    screenBgmUsingFile = false;
+                    return;
+                }
+                audio.src = candidates[idx++];
+                audio.load();
+            };
+
+            audio.oncanplaythrough = () => {
+                screenBgmUsingFile = true;
+                if (screenBgmEnabled && isScreenBgmActive && audio.paused) {
+                    audio.play().catch(() => {});
+                }
+            };
+            audio.onerror = () => tryNext();
+            screenBgmAudio = audio;
+            tryNext();
+        }
+
+        async function startAmbientPentatonicLoop() {
+            if (screenBgmTimer) return;
+            try {
+                if (typeof Tone !== "undefined") {
+                    await Tone.start();
+                    if (!screenBgmSynth) {
+                        screenBgmSynth = new Tone.PolySynth(Tone.Synth, {
+                            oscillator: { type: "sine" },
+                            envelope: { attack: 0.6, decay: 1.4, sustain: 0.3, release: 2.8 }
+                        }).toDestination();
+                        screenBgmSynth.volume.value = -16;
+                    }
+                    const playStep = () => {
+                        if (!screenBgmEnabled || !isScreenBgmActive || screenBgmUsingFile) return;
+                        const note = bgmMelodyNotes[bgmMelodyStep % bgmMelodyNotes.length];
+                        bgmMelodyStep++;
+                        screenBgmSynth.triggerAttackRelease(note, "2n");
+                    };
+                    playStep();
+                    screenBgmTimer = setInterval(playStep, 2200);
+                }
+            } catch (e) {}
+        }
+
+        function stopAmbientPentatonicLoop() {
+            if (screenBgmTimer) {
+                clearInterval(screenBgmTimer);
+                screenBgmTimer = null;
+            }
+        }
+
+        function startScreenBgm() {
+            isScreenBgmActive = true;
+            updateScreenBgmButtons();
+            if (!screenBgmEnabled) return;
+            initScreenBgmAudio();
+            if (screenBgmUsingFile && screenBgmAudio) {
+                screenBgmAudio.play().catch(() => {});
+            } else {
+                startAmbientPentatonicLoop();
+            }
+        }
+
+        function stopScreenBgm() {
+            isScreenBgmActive = false;
+            if (screenBgmAudio && !screenBgmAudio.paused) {
+                screenBgmAudio.pause();
+            }
+            stopAmbientPentatonicLoop();
+        }
+
+        function toggleScreenBgm(e) {
+            if (e) e.stopPropagation();
+            screenBgmEnabled = !screenBgmEnabled;
+            updateScreenBgmButtons();
+            if (screenBgmEnabled) {
+                startScreenBgm();
+                showToast("已開啟開頭／結尾背景配樂");
+            } else {
+                if (screenBgmAudio) screenBgmAudio.pause();
+                stopAmbientPentatonicLoop();
+                showToast("已關閉開頭／結尾背景配樂");
+            }
+        }
+
+        // 瀏覽器自動播放解鎖：首次點擊或按鍵時自動啟動首頁或結尾配樂
+        function unlockScreenBgmOnInteraction() {
+            if (isScreenBgmActive && screenBgmEnabled) {
+                if (screenBgmUsingFile && screenBgmAudio && screenBgmAudio.paused) {
+                    screenBgmAudio.play().catch(() => {});
+                } else if (!screenBgmUsingFile && !screenBgmTimer) {
+                    startAmbientPentatonicLoop();
+                }
+            }
+        }
+        document.addEventListener('pointerdown', unlockScreenBgmOnInteraction, { passive: true });
+        document.addEventListener('keydown', unlockScreenBgmOnInteraction, { passive: true });
+
+        let voiceEnabled = true;
+        let currentAudioObj = null;
+
+        function toggleVoice() {
+            voiceEnabled = !voiceEnabled;
+            const icon = document.getElementById('voice-icon');
+            const label = document.getElementById('voice-label');
+            if (voiceEnabled) {
+                icon.textContent = "🎙️";
+                label.textContent = "配音：開";
+                showToast("已開啟角色配音");
+                speakCurrentLine(true);
+            } else {
+                icon.textContent = "🗣️";
+                label.textContent = "配音：關";
+                stopCurrentVoice();
+                showToast("已關閉角色配音");
+            }
+        }
+
+        function stopCurrentVoice() {
+            if (currentAudioObj) {
+                currentAudioObj.pause();
+                currentAudioObj = null;
+            }
+            const waveEl = document.getElementById('voice-wave');
+            if (waveEl) {
+                waveEl.classList.add('hidden');
+                waveEl.classList.remove('flex');
+            }
+        }
+
+        async function speakCurrentLine(forcePlay = false) {
+            if (!voiceEnabled && !forcePlay) return;
+            // 停留在遊戲首頁或結束頁時不播放對白配音
+            const startOverlay = document.getElementById('start-screen-overlay');
+            const endOverlay = document.getElementById('ending-screen-overlay');
+            if ((startOverlay && !startOverlay.classList.contains('hidden')) ||
+                (endOverlay && !endOverlay.classList.contains('hidden'))) {
+                return;
+            }
+
+            const item = scriptLines[currentIndex];
+            if (!item) return;
+
+            stopCurrentVoice();
+            const waveEl = document.getElementById('voice-wave');
+
+            // 1. 優先播放自製音檔
+            if (customLineAudios[currentIndex]) {
+                try {
+                    waveEl.classList.remove('hidden');
+                    waveEl.classList.add('flex');
+                    const customAudio = new Audio(customLineAudios[currentIndex]);
+                    currentAudioObj = customAudio;
+                    customAudio.onended = () => {
+                        waveEl.classList.add('hidden');
+                        waveEl.classList.remove('flex');
+                    };
+                    customAudio.onerror = () => {
+                        waveEl.classList.add('hidden');
+                        waveEl.classList.remove('flex');
+                    };
+                    await customAudio.play();
+                    return;
+                } catch (e) {
+                    waveEl.classList.add('hidden');
+                    waveEl.classList.remove('flex');
+                }
+            }
+
+            // 主角（你）不播放配音
+            if (item.speaker === "主角") {
+                return;
+            }
+
+            // 2. 僅依劇本編號讀取本地 ./音檔/（編號） ，無 AI 或系統語音合成備援
+            if (item.audioCode) {
+                waveEl.classList.remove('hidden');
+                waveEl.classList.add('flex');
+                const played = await tryPlayLocalAudioCode(item.audioCode, item, waveEl);
+                if (!played) {
+                    waveEl.classList.add('hidden');
+                    waveEl.classList.remove('flex');
+                }
+            }
+        }
+
+        const resolvedAudioUrlCache = new Map();
+        function tryPlayLocalAudioCode(code, item, waveEl) {
+            const candidates = resolvedAudioUrlCache.has(code)
+                ? [resolvedAudioUrlCache.get(code)]
+                : [
+                    `./音檔/${code}.mp3`,
+                    `./音檔/${code}.m4a`,
+                    `./音檔/${code}.wav`,
+                    `./音檔/${code}.ogg`,
+                    `./音檔/${code}`
+                ];
+
+            return new Promise((resolve) => {
+                let idx = 0;
+                const tryNext = () => {
+                    if (idx >= candidates.length) {
+                        resolve(false);
+                        return;
+                    }
+                    const src = candidates[idx++];
+                    const audio = new Audio(src);
+                    audio.oncanplaythrough = () => {
+                        if (scriptLines[currentIndex] !== item) {
+                            resolve(true);
+                            return;
+                        }
+                        resolvedAudioUrlCache.set(code, src);
+                        currentAudioObj = audio;
+                        audio.onended = () => {
+                            waveEl.classList.add('hidden');
+                            waveEl.classList.remove('flex');
+                        };
+                        audio.play().then(() => resolve(true)).catch(() => resolve(false));
+                    };
+                    audio.onerror = () => tryNext();
+                    audio.load();
+                };
+                tryNext();
+            });
+        }
+
+        const sceneImagePrompts = {
+            "scene1": "Traditional Chinese ink wash and gongbi painting, ethereal Land of Illusion surrounded by clouds, grand vermilion Chinese archway with gold plaque, dreamy celestial atmosphere, no text, masterpiece",
+            "scene2_title": "Traditional Chinese landscape ink painting of misty Chaohu Lake at dawn, a small ancient temple on a hill by the water, serene atmosphere, no text",
+            "scene2_road": "Ancient Chinese dirt road beside a misty lake, a wooden horse-drawn carriage traveling toward a small lakeside temple, warm sunset ink wash style, no text",
+            "scene3_temple": "Interior of an ancient Chinese temple, wise old temple keeper presenting a carved cypress wood pillow with a tiny hairline crack to a young scholar, warm candlelight, no text",
+            "scene4_dream_palace": "Magnificent golden Chinese celestial palaces behind grand vermilion gates, clouds and golden light, traditional Chinese painting style, no text",
+            "scene4_dream_wedding": "Traditional ancient Chinese wedding chamber with red silk lanterns, groom and bride in ornate red wedding robes with red veil, warm festive atmosphere, no text",
+            "scene4_dream_court": "Grand ancient Chinese imperial throne hall, scholar official kneeling before golden steps receiving an imperial edict, majestic painting, no text",
+            "scene4_dream_fall": "Bleak snowy mountain exile road in ancient China, lonely elderly exiled official walking in cold wind, melancholic ink wash painting, no text",
+            "scene5_return": "Ethereal celestial pavilion in clouds, a fairy goddess in flowing silk robes holding a wooden ruler looking at a bewildered spirit, Chinese fantasy art, no text",
+            "scene6_title": "Bustling Tang dynasty street in Kaiyuan era at dusk, warm lanterns, peaceful prosperous ancient Chinese town, ink and color painting, no text",
+            "scene6_inn": "Ancient Tang dynasty roadside inn interior, a Taoist priest offering a blue-glazed porcelain pillow with holes at both ends to a weary young traveler, steaming stove in background, no text",
+            "scene7_dream_rise": "Grand Tang dynasty chancellor mansion and imperial court, high-ranking official in crimson robes surrounded by honor guards, splendid traditional Chinese painting, no text",
+            "scene7_dream_execution": "Dramatic stormy ancient Chinese execution ground, tragic downfall, dark ink wash and dramatic lighting, no text",
+            "scene7_wake": "Quiet Tang dynasty inn room, white steam rising from a bamboo steamer of yellow millet porridge on a stove, peaceful awakening, no text",
+            "scene8_return": "Misty celestial Land of Illusion, fairy holding a wooden ferule amidst swirling clouds, ethereal Chinese ink painting, no text",
+            "scene9_title": "Ancient Tang dynasty courtyard with a giant gnarled old scholar tree, stone table with wine jars under evening sky, traditional Chinese painting, no text",
+            "scene9_tree": "Three ancient Chinese friends drinking wine beneath a massive old scholar tree at twilight, fallen petals and wine cups, warm nostalgic ink style, no text",
+            "scene10_palace": "Mystical grand ancient city gate emerging from inside a giant hollow tree trunk, royal chariot arriving, surreal Chinese fantasy painting, no text",
+            "scene10_nanke": "Prosperous ancient Chinese governor prefecture in Nanke, peaceful town with happy citizens, lush green trees and rivers, traditional painting, no text",
+            "scene11_war_grief": "Melancholic ancient Chinese palace chamber with white mourning drapes and rain outside, tragic farewell, expressive ink wash painting, no text",
+            "scene12_anthill": "Close-up of exposed roots beneath a massive old scholar tree revealing an intricate underground ant colony tunnel system in warm sunlight, traditional Chinese illustration, no text",
+            "scene13_return": "Serene celestial archway in the Land of Illusion bathed in pure silver moonlight, clouds parting, tranquil Chinese ink painting, no text",
+            "scene13_stone": "Minimalist monochrome Chinese ink wash painting of a solitary large weathered boulder resting peacefully on the summit of Qinggeng Peak above a sea of clouds, zen stillness, no text"
+        };
+
+        const generatedSceneImages = new Map();
+        const pendingImageRequests = new Set();
+        let currentDisplayedScene = "";
+        let activeImageCode = null;
+        const resolvedImageUrlCache = new Map();
+
+        function loadLocalImageByCode(code, imgEl, loadingPill) {
+            const candidates = resolvedImageUrlCache.has(code)
+                ? [resolvedImageUrlCache.get(code)]
+                : [
+                    `./圖片/${code}.png`,
+                    `./圖片/${code}.jpg`,
+                    `./圖片/${code}.jpeg`,
+                    `./圖片/${code}.webp`,
+                    `./圖片/${code}`
+                ];
+
+            return new Promise((resolve) => {
+                let idx = 0;
+                const tryNext = () => {
+                    if (idx >= candidates.length) {
+                        resolve(false);
+                        return;
+                    }
+                    const src = candidates[idx++];
+                    const tester = new Image();
+                    tester.onload = () => {
+                        resolvedImageUrlCache.set(code, src);
+                        if (activeImageCode === code) {
+                            imgEl.src = src;
+                            imgEl.classList.remove('hidden');
+                            requestAnimationFrame(() => imgEl.classList.remove('opacity-0'));
+                            loadingPill.classList.add('hidden');
+                        }
+                        resolve(true);
+                    };
+                    tester.onerror = () => tryNext();
+                    tester.src = src;
+                };
+                tryNext();
+            });
+        }
+
+        async function loadSceneImage(sceneKey, explicitImageCode = null) {
+            currentDisplayedScene = sceneKey;
+            const imgEl = document.getElementById('scene-generated-img');
+            const loadingPill = document.getElementById('art-loading-pill');
+
+            if (explicitImageCode) {
+                activeImageCode = explicitImageCode;
+            }
+
+            // 1. 優先顯示工作台上傳的自訂圖片
+            if (customSceneImages[sceneKey]) {
+                imgEl.src = customSceneImages[sceneKey];
+                imgEl.classList.remove('hidden');
+                requestAnimationFrame(() => imgEl.classList.remove('opacity-0'));
+                loadingPill.classList.add('hidden');
+                return;
+            }
+
+            // 2. 讀取劇本指定的 ./圖片/（編號） （在出現下一個新圖片編號前皆維持顯示）
+            if (activeImageCode) {
+                const loaded = await loadLocalImageByCode(activeImageCode, imgEl, loadingPill);
+                if (loaded) return;
+            }
+
+            if (generatedSceneImages.has(sceneKey)) {
+                imgEl.src = generatedSceneImages.get(sceneKey);
+                imgEl.classList.remove('hidden');
+                requestAnimationFrame(() => imgEl.classList.remove('opacity-0'));
+                loadingPill.classList.add('hidden');
+                return;
+            }
+
+            imgEl.classList.add('opacity-0');
+            setTimeout(() => {
+                if (currentDisplayedScene === sceneKey && !generatedSceneImages.has(sceneKey)) {
+                    imgEl.classList.add('hidden');
+                }
+            }, 300);
+
+            const prompt = sceneImagePrompts[sceneKey];
+            if (!prompt || !apiKey || pendingImageRequests.has(sceneKey)) return;
+
+            pendingImageRequests.add(sceneKey);
+            loadingPill.classList.remove('hidden');
+
+            try {
+                const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image:generateContent?key=${apiKey}`;
+                const payload = {
+                    contents: [{ parts: [{ text: prompt }] }],
+                    generationConfig: {
+                        responseModalities: ["IMAGE"],
+                        imageConfig: { aspectRatio: "16:9" }
+                    }
+                };
+                const data = await fetchWithBackoff(endpoint, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                }, 1);
+
+                const parts = data?.candidates?.[0]?.content?.parts || [];
+                const imagePart = parts.find(p => p.inlineData?.data);
+                if (imagePart) {
+                    const mimeType = imagePart.inlineData.mimeType || "image/png";
+                    const dataUrl = `data:${mimeType};base64,${imagePart.inlineData.data}`;
+                    generatedSceneImages.set(sceneKey, dataUrl);
+                    if (currentDisplayedScene === sceneKey) {
+                        imgEl.src = dataUrl;
+                        imgEl.classList.remove('hidden');
+                        requestAnimationFrame(() => imgEl.classList.remove('opacity-0'));
+                    }
+                }
+            } catch (e) {
+                // 若無法連線至 AI 生圖則平滑維持古風 SVG 向量水墨插畫
+            } finally {
+                pendingImageRequests.delete(sceneKey);
+                if (currentDisplayedScene === sceneKey) {
+                    loadingPill.classList.add('hidden');
+                }
+            }
+        }
+
+        /**
+         * ==========================================
+         * 3. 場景視覺與古風水墨插畫配置
+         * ==========================================
+         */
+        const sceneConfigs = {
+            "scene1": {
+                title: "場景一：太虛幻境",
+                bgClass: "bg-slate-950 text-stone-100",
+                mist: "radial-gradient(circle at 50% 25%, rgba(244,63,94,0.22), rgba(56,189,248,0.12) 45%, transparent 72%)",
+                backdropHTML: `
+                    <div class="w-full h-full flex flex-col items-center justify-center p-4 bg-gradient-to-b from-slate-900 via-rose-950/30 to-slate-950 relative">
+                        <div class="px-6 py-2.5 rounded-xl border-2 border-rose-500/70 bg-rose-950/60 archway-glow mb-2">
+                            <span class="text-xl sm:text-3xl font-black tracking-[0.45em] text-amber-200 pl-3">境幻虛太</span>
+                        </div>
+                        <div class="flex gap-6 sm:gap-10 text-[11px] sm:text-xs text-rose-200/85 tracking-[0.25em] border-y border-rose-400/20 py-1.5 px-4">
+                            <span>假作真時真亦假</span>
+                            <span>｜</span>
+                            <span>無為有處有還無</span>
+                        </div>
+                    </div>`
+            },
+            "scene2_title": {
+                title: "輪迴一：焦湖廟祝",
+                bgClass: "bg-stone-900 text-amber-50",
+                mist: "radial-gradient(circle at 50% 30%, rgba(217,119,6,0.22), transparent 70%)",
+                backdropHTML: `
+                    <div class="w-full h-full flex flex-col items-center justify-center p-4 bg-gradient-to-b from-stone-800 via-amber-950/40 to-stone-950">
+                        <div class="text-xs tracking-[0.4em] text-amber-400/80 mb-1">第一週目</div>
+                        <div class="text-2xl sm:text-4xl font-bold tracking-[0.35em] text-amber-100">輪迴一：焦湖廟祝</div>
+                        <div class="mt-2 text-xs text-stone-300/75 tracking-widest">古巢國之地・湖畔小廟・柏木神枕</div>
+                    </div>`
+            },
+            "scene2_road": {
+                title: "場景二：焦湖古道",
+                bgClass: "bg-amber-950 text-amber-50",
+                mist: "radial-gradient(circle at 40% 30%, rgba(245,158,11,0.2), transparent 70%)",
+                backdropHTML: `
+                    <div class="w-full h-full flex flex-col items-center justify-center p-4 bg-gradient-to-b from-amber-900/50 via-stone-900 to-stone-950">
+                        <div class="text-4xl sm:text-5xl mb-2">🐎 ⛩️</div>
+                        <div class="text-sm sm:text-base tracking-[0.3em] text-amber-200">焦湖湖畔・崎嶇官道</div>
+                        <div class="text-xs text-amber-300/70 mt-1 tracking-widest">前方數里便是小廟與驛站</div>
+                    </div>`
+            },
+            "scene3_temple": {
+                title: "場景三：焦湖小廟中",
+                bgClass: "bg-emerald-950 text-stone-100",
+                mist: "radial-gradient(circle at 50% 25%, rgba(16,185,129,0.2), transparent 70%)",
+                backdropHTML: `
+                    <div class="w-full h-full flex flex-col items-center justify-center p-4 bg-gradient-to-b from-emerald-950 via-stone-900 to-stone-950">
+                        <div class="text-4xl sm:text-5xl mb-2">🪵✨</div>
+                        <div class="text-sm sm:text-base tracking-[0.3em] text-emerald-200">廟中奇物・柏木神枕</div>
+                        <div class="text-xs text-emerald-300/75 mt-1 tracking-widest">枕後方隱約可見一道細小裂縫</div>
+                    </div>`
+            },
+            "scene4_dream_palace": {
+                title: "場景四：夢中・朱門宮闕",
+                bgClass: "bg-red-950 text-amber-50",
+                mist: "radial-gradient(circle at 50% 25%, rgba(251,191,36,0.28), rgba(220,38,38,0.2) 50%, transparent 75%)",
+                backdropHTML: `
+                    <div class="w-full h-full flex flex-col items-center justify-center p-4 bg-gradient-to-b from-red-900/60 via-amber-950/60 to-stone-950">
+                        <div class="text-4xl sm:text-5xl mb-2">🏯✨</div>
+                        <div class="text-base sm:text-lg tracking-[0.35em] text-amber-200 font-bold">朱門敞開・金碧輝煌</div>
+                    </div>`
+            },
+            "scene4_dream_wedding": {
+                title: "場景四：夢中・洞房花燭",
+                bgClass: "bg-rose-950 text-rose-50",
+                mist: "radial-gradient(circle at 50% 30%, rgba(244,63,94,0.28), transparent 70%)",
+                backdropHTML: `
+                    <div class="w-full h-full flex flex-col items-center justify-center p-4 bg-gradient-to-b from-rose-900/60 via-red-950 to-stone-950">
+                        <div class="text-3xl sm:text-5xl font-black text-rose-400 tracking-widest mb-1">囍</div>
+                        <div class="text-sm sm:text-base tracking-[0.3em] text-rose-200">張燈結綵・闔家團圓</div>
+                    </div>`
+            },
+            "scene4_dream_court": {
+                title: "場景四：夢中・皇宮大殿",
+                bgClass: "bg-amber-950 text-amber-50",
+                mist: "radial-gradient(circle at 50% 20%, rgba(250,204,21,0.26), transparent 70%)",
+                backdropHTML: `
+                    <div class="w-full h-full flex flex-col items-center justify-center p-4 bg-gradient-to-b from-amber-800/40 via-stone-900 to-stone-950">
+                        <div class="text-4xl sm:text-5xl mb-2">📜👑</div>
+                        <div class="text-sm sm:text-base tracking-[0.3em] text-amber-200">金鑾殿上・擢升黃門郎</div>
+                    </div>`
+            },
+            "scene4_dream_fall": {
+                title: "場景四：夢中・抄家流放",
+                bgClass: "bg-slate-900 text-slate-200",
+                mist: "radial-gradient(circle at 50% 30%, rgba(100,116,139,0.28), transparent 70%)",
+                backdropHTML: `
+                    <div class="w-full h-full flex flex-col items-center justify-center p-4 bg-gradient-to-b from-slate-800 via-slate-900 to-black">
+                        <div class="text-4xl sm:text-5xl mb-2">❄️⛓️</div>
+                        <div class="text-sm sm:text-base tracking-[0.3em] text-slate-300">樂極生悲・發配邊疆</div>
+                    </div>`
+            },
+            "scene5_return": {
+                title: "場景五：重返太虛幻境",
+                bgClass: "bg-slate-950 text-stone-100",
+                mist: "radial-gradient(circle at 50% 25%, rgba(244,63,94,0.25), transparent 70%)",
+                backdropHTML: `
+                    <div class="w-full h-full flex flex-col items-center justify-center p-4 bg-gradient-to-b from-slate-900 via-rose-950/30 to-slate-950">
+                        <div class="text-3xl sm:text-4xl mb-2">🪷📏</div>
+                        <div class="text-base sm:text-lg tracking-[0.35em] text-rose-200">一夢初醒・重返太虛</div>
+                    </div>`
+            },
+            "scene6_title": {
+                title: "輪迴二：枕中記",
+                bgClass: "bg-cyan-950 text-cyan-50",
+                mist: "radial-gradient(circle at 50% 30%, rgba(6,182,212,0.22), transparent 70%)",
+                backdropHTML: `
+                    <div class="w-full h-full flex flex-col items-center justify-center p-4 bg-gradient-to-b from-cyan-900/50 via-slate-900 to-slate-950">
+                        <div class="text-xs tracking-[0.4em] text-cyan-300/80 mb-1">第二週目</div>
+                        <div class="text-2xl sm:text-4xl font-bold tracking-[0.35em] text-cyan-100">輪迴二：枕中記</div>
+                        <div class="mt-2 text-xs text-cyan-200/75 tracking-widest">開元盛世・邯鄲客棧・青瓷神枕</div>
+                    </div>`
+            },
+            "scene6_inn": {
+                title: "場景六：邯鄲客棧",
+                bgClass: "bg-stone-900 text-amber-50",
+                mist: "radial-gradient(circle at 50% 30%, rgba(34,211,238,0.18), rgba(245,158,11,0.15) 55%, transparent 75%)",
+                backdropHTML: `
+                    <div class="w-full h-full flex flex-col items-center justify-center p-4 bg-gradient-to-b from-stone-800 via-cyan-950/30 to-stone-950">
+                        <div class="text-4xl sm:text-5xl mb-2">🏺🍚</div>
+                        <div class="text-sm sm:text-base tracking-[0.3em] text-cyan-200">道士贈青瓷枕・灶上初蒸黃粱</div>
+                    </div>`
+            },
+            "scene7_dream_rise": {
+                title: "場景七：枕中・位極人臣",
+                bgClass: "bg-amber-950 text-amber-50",
+                mist: "radial-gradient(circle at 50% 25%, rgba(251,191,36,0.26), transparent 70%)",
+                backdropHTML: `
+                    <div class="w-full h-full flex flex-col items-center justify-center p-4 bg-gradient-to-b from-amber-800/45 via-red-950/40 to-stone-950">
+                        <div class="text-4xl sm:text-5xl mb-2">🎖️🏛️</div>
+                        <div class="text-sm sm:text-base tracking-[0.3em] text-amber-200">名登金榜・位居賢相</div>
+                    </div>`
+            },
+            "scene7_dream_execution": {
+                title: "場景七：枕中・構陷問斬",
+                bgClass: "bg-zinc-950 text-red-100",
+                mist: "radial-gradient(circle at 50% 30%, rgba(220,38,38,0.28), transparent 70%)",
+                backdropHTML: `
+                    <div class="w-full h-full flex flex-col items-center justify-center p-4 bg-gradient-to-b from-red-950/70 via-zinc-950 to-black">
+                        <div class="text-4xl sm:text-5xl mb-2">⚔️🥀</div>
+                        <div class="text-sm sm:text-base tracking-[0.3em] text-red-300">位高震主・悔不當初</div>
+                    </div>`
+            },
+            "scene7_wake": {
+                title: "場景七：黃粱未熟",
+                bgClass: "bg-stone-900 text-stone-100",
+                mist: "radial-gradient(circle at 50% 30%, rgba(255,255,255,0.2), transparent 70%)",
+                backdropHTML: `
+                    <div class="w-full h-full flex flex-col items-center justify-center p-4 bg-gradient-to-b from-stone-700/50 via-stone-900 to-stone-950">
+                        <div class="text-4xl sm:text-5xl mb-2">♨️🍚</div>
+                        <div class="text-sm sm:text-base tracking-[0.3em] text-stone-200">五十載榮華・蒸籠猶冒熱煙</div>
+                    </div>`
+            },
+            "scene8_return": {
+                title: "場景八：重返太虛幻境",
+                bgClass: "bg-slate-950 text-stone-100",
+                mist: "radial-gradient(circle at 50% 25%, rgba(244,63,94,0.24), transparent 70%)",
+                backdropHTML: `
+                    <div class="w-full h-full flex flex-col items-center justify-center p-4 bg-gradient-to-b from-slate-900 via-rose-950/30 to-slate-950">
+                        <div class="text-3xl sm:text-4xl mb-2">🪷📏</div>
+                        <div class="text-base sm:text-lg tracking-[0.35em] text-rose-200">慧根初萌・猶未堪破</div>
+                    </div>`
+            },
+            "scene9_title": {
+                title: "輪迴三：南柯太守傳",
+                bgClass: "bg-emerald-950 text-emerald-50",
+                mist: "radial-gradient(circle at 50% 30%, rgba(16,185,129,0.24), transparent 70%)",
+                backdropHTML: `
+                    <div class="w-full h-full flex flex-col items-center justify-center p-4 bg-gradient-to-b from-emerald-900/50 via-stone-900 to-stone-950">
+                        <div class="text-xs tracking-[0.4em] text-emerald-300/80 mb-1">第三週目</div>
+                        <div class="text-2xl sm:text-4xl font-bold tracking-[0.35em] text-emerald-100">輪迴三：南柯太守傳</div>
+                        <div class="mt-2 text-xs text-emerald-200/75 tracking-widest">貞元年間・古槐樹下・南柯一夢</div>
+                    </div>`
+            },
+            "scene9_tree": {
+                title: "場景九：古槐樹下醉飲",
+                bgClass: "bg-teal-950 text-teal-50",
+                mist: "radial-gradient(circle at 50% 30%, rgba(20,184,166,0.2), transparent 70%)",
+                backdropHTML: `
+                    <div class="w-full h-full flex flex-col items-center justify-center p-4 bg-gradient-to-b from-teal-900/50 via-stone-900 to-stone-950">
+                        <div class="text-4xl sm:text-5xl mb-2">🌳🍶</div>
+                        <div class="text-sm sm:text-base tracking-[0.3em] text-teal-200">宅南大槐樹・對酒當歌</div>
+                    </div>`
+            },
+            "scene10_palace": {
+                title: "場景十：大槐安國",
+                bgClass: "bg-purple-950 text-purple-50",
+                mist: "radial-gradient(circle at 50% 25%, rgba(168,85,247,0.25), transparent 70%)",
+                backdropHTML: `
+                    <div class="w-full h-full flex flex-col items-center justify-center p-4 bg-gradient-to-b from-purple-900/50 via-stone-900 to-stone-950">
+                        <div class="text-4xl sm:text-5xl mb-2">🏰👑</div>
+                        <div class="text-sm sm:text-base tracking-[0.3em] text-purple-200">樹洞通幽・大槐安國尚主</div>
+                    </div>`
+            },
+            "scene10_nanke": {
+                title: "場景十：南柯郡太守",
+                bgClass: "bg-emerald-950 text-amber-50",
+                mist: "radial-gradient(circle at 50% 25%, rgba(16,185,129,0.24), rgba(245,158,11,0.16) 55%, transparent 75%)",
+                backdropHTML: `
+                    <div class="w-full h-full flex flex-col items-center justify-center p-4 bg-gradient-to-b from-emerald-800/45 via-stone-900 to-stone-950">
+                        <div class="text-4xl sm:text-5xl mb-2">🏞️🏮</div>
+                        <div class="text-sm sm:text-base tracking-[0.3em] text-emerald-200">出鎮南柯二十載・享盡人間富貴</div>
+                    </div>`
+            },
+            "scene11_war_grief": {
+                title: "場景十一：兵敗喪妻・遣返故鄉",
+                bgClass: "bg-slate-900 text-slate-100",
+                mist: "radial-gradient(circle at 50% 30%, rgba(148,163,184,0.24), transparent 70%)",
+                backdropHTML: `
+                    <div class="w-full h-full flex flex-col items-center justify-center p-4 bg-gradient-to-b from-slate-800 via-slate-900 to-black">
+                        <div class="text-4xl sm:text-5xl mb-2">🥀🌧️</div>
+                        <div class="text-sm sm:text-base tracking-[0.3em] text-slate-300">繁華落盡・君王猜忌</div>
+                    </div>`
+            },
+            "scene12_anthill": {
+                title: "場景十二：掘樹見蟻",
+                bgClass: "bg-stone-900 text-amber-50",
+                mist: "radial-gradient(circle at 50% 30%, rgba(217,119,6,0.2), transparent 70%)",
+                backdropHTML: `
+                    <div class="w-full h-full flex flex-col items-center justify-center p-4 bg-gradient-to-b from-amber-950/50 via-stone-900 to-stone-950">
+                        <div class="text-4xl sm:text-5xl mb-2">🌳🐜</div>
+                        <div class="text-sm sm:text-base tracking-[0.3em] text-amber-200">大槐樹下蟻穴・二十載不過夕陽一夢</div>
+                    </div>`
+            },
+            "scene13_return": {
+                title: "場景十三：太虛幻境・三夢歸一",
+                bgClass: "bg-slate-950 text-stone-100",
+                mist: "radial-gradient(circle at 50% 25%, rgba(226,232,240,0.2), transparent 70%)",
+                backdropHTML: `
+                    <div class="w-full h-full flex flex-col items-center justify-center p-4 bg-gradient-to-b from-slate-900 via-slate-950 to-black">
+                        <div class="text-4xl sm:text-5xl mb-2">☁️🪷</div>
+                        <div class="text-sm sm:text-base tracking-[0.3em] text-stone-200">焦湖・黃粱・南柯，三夢皆為一理</div>
+                    </div>`
+            },
+            "scene13_stone": {
+                title: "終章：青埂峰巔・巨石歸真",
+                bgClass: "bg-zinc-950 text-zinc-200",
+                mist: "radial-gradient(circle at 50% 35%, rgba(255,255,255,0.14), transparent 70%)",
+                backdropHTML: `
+                    <div class="w-full h-full flex flex-col items-center justify-center p-4 bg-gradient-to-b from-zinc-900 via-zinc-950 to-black">
+                        <div class="text-5xl sm:text-6xl mb-2">🪨⛰️</div>
+                        <div class="text-base sm:text-lg tracking-[0.4em] text-zinc-200 font-bold">青埂峰巔・巨石靜默</div>
+                        <div class="text-xs text-zinc-400 mt-1 tracking-widest">萬境歸空・回復本質</div>
+                    </div>`
+            }
+        };
+
+        /**
+         * ==========================================
+         * 4. 完整逐句劇本資料（依「古典小說期末改編（圖片音檔版本）.docx」定稿）
+         * ==========================================
+         */
+        const scriptLines = [
+            // --- 場景一：太虛幻境 ---
+            {
+                id: "s1_1",
+                scene: "scene1",
+                speaker: "旁白",
+                imageCode: "01",
+                audioCode: "01",
+                action: "畫面雲霧繚繞，中央朱紅牌樓寫著「太虛幻境」",
+                text: "假作真時真亦假，無為有處有還無。歡迎來到太虛幻境！"
+            },
+            {
+                scene: "scene1",
+                speaker: "警幻仙子",
+                imageCode: "02",
+                audioCode: "02",
+                action: "目光清冷，端詳眼前的靈體",
+                text: "想必你就是那個頑石所化的吧。你因何而來？"
+            },
+            {
+                scene: "scene1",
+                speaker: "主角",
+                isThought: true,
+                action: "主角做驚嘆貌",
+                text: "這位仙子也太漂亮了吧！實乃天仙啊！"
+            },
+            {
+                scene: "scene1",
+                speaker: "主角",
+                action: "主角行拱手禮",
+                text: "這位仙子，敢問此為何處？我又因何出現於此呢？"
+            },
+            {
+                scene: "scene1",
+                speaker: "警幻仙子",
+                audioCode: "04",
+                action: "警幻仙子做扶額貌",
+                text: "唉，罷了罷了。果真是頑石，真是一竅不通啊。"
+            },
+            {
+                scene: "scene1",
+                speaker: "警幻仙子",
+                audioCode: "05",
+                action: "神色莊重",
+                text: "此處是太虛幻境。因為女媧娘娘感應到你凡心已動，故令我等加以引導，望你早些了卻塵心，回復本質。"
+            },
+            {
+                scene: "scene1",
+                speaker: "主角",
+                action: "主角行拱手禮",
+                text: "原來如此，受教了。那我現在該怎麼做才能下界玩耍一番？",
+                choicePrompt: "【向警幻仙子請命下凡】"
+            },
+            {
+                scene: "scene1",
+                speaker: "警幻仙子",
+                imageCode: "03",
+                audioCode: "07",
+                whiteoutToNext: true,
+                action: "警幻仙子搖了搖頭，並揮袖將主角送下凡間",
+                text: "痴兒，痴兒，那你便下去吧！"
+            },
+
+            // --- 場景二：輪迴一：焦湖廟祝 ---
+            {
+                scene: "scene2_title",
+                speaker: "旁白",
+                imageCode: "04",
+                isFullscreenTitle: true,
+                text: ""
+            },
+            {
+                scene: "scene2_title",
+                speaker: "旁白",
+                imageCode: "05",
+                audioCode: "08",
+                action: "湖畔水氣氤氳",
+                text: "巢湖，又稱焦湖，因其位於古巢國之地而得名。因民間誤寫而有了焦湖的說法。"
+            },
+            {
+                scene: "scene2_title",
+                speaker: "旁白",
+                audioCode: "09",
+                action: "遠處湖畔小廟若隱若現",
+                text: "相傳那焦湖邊，有座小廟，廟中供俸著一顆柏木做的枕頭，那顆柏木枕有著神奇的法力，具體是什麼樣的奇妙能力，則不得而知了。"
+            },
+            {
+                scene: "scene2_road",
+                speaker: "主角",
+                imageCode: "07",
+                action: "主角摸著頭說道",
+                text: "哎呦，痛痛痛。"
+            },
+            {
+                scene: "scene2_road",
+                speaker: "下人",
+                audioCode: "11",
+                action: "下人駕著馬車，轉頭說道",
+                text: "東家，您還好嗎？是不是這馬車太顛了，下次咱們換匹好馬吧。",
+                branchOptions: [
+                    { label: "A：算了，沒事，先湊活著用。", targetId: "c1_A" },
+                    { label: "B：是啊，我們把這批東西賣了換匹好馬，再把這頭畜生殺了吃了吧。", targetId: "c1_B" }
+                ]
+            },
+            {
+                id: "c1_A",
+                scene: "scene2_road",
+                speaker: "主角",
+                imageCode: "08",
+                action: "擺了擺手，神色平淡",
+                text: "算了，沒事，先湊活著用。",
+                nextId: "s2_after_c1"
+            },
+            {
+                id: "c1_B",
+                scene: "scene2_road",
+                speaker: "主角",
+                imageCode: "09",
+                action: "主角面露不悅的說",
+                text: "是啊，我們把這批東西賣了換匹好馬，再把這頭畜生殺了吃了吧。",
+                nextId: "s2_after_c1"
+            },
+            {
+                id: "s2_after_c1",
+                scene: "scene2_road",
+                speaker: "下人",
+                imageCode: "10",
+                audioCode: "14",
+                action: "指著前方湖畔小廟",
+                text: "東家，過了前頭的那間小廟，再幾里地就是驛站了。反正時辰還早，不如在那小廟歇歇腳？"
+            },
+            {
+                scene: "scene2_road",
+                speaker: "主角",
+                action: "主角沉思後說道",
+                text: "也好，聽聞前面那間小廟有件寶物，正好過去祈祈福，順便看看有沒有機會一窺寶光。",
+                choicePrompt: "【下馬車，步入焦湖小廟】"
+            },
+
+            // --- 場景三：廟中 ---
+            {
+                scene: "scene3_temple",
+                speaker: "廟祝",
+                imageCode: "11",
+                audioCode: "16",
+                action: "廟祝叫住剛拜拜完的主角",
+                text: "這位後生請留步。敢問你可曾婚配？"
+            },
+            {
+                scene: "scene3_temple",
+                speaker: "主角",
+                action: "主角行拱手禮",
+                text: "回老先生的話，敝人尚未婚配。"
+            },
+            {
+                scene: "scene3_temple",
+                speaker: "廟祝",
+                audioCode: "18",
+                action: "捋鬚微笑，目光灼灼",
+                text: "我這裡有個大機緣，我觀你氣運非凡，絕非池中之物，並且尚未婚配，想來倒像是那有緣人。"
+            },
+            {
+                scene: "scene3_temple",
+                speaker: "主角",
+                isThought: true,
+                imageCode: "12",
+                action: "心中暗自盤算",
+                text: "怎麼又是這套路？估計是看我穿著不似一般人，故來相我討要些銀兩吧。",
+                branchOptions: [
+                    { label: "A：老先生，可是這廟準備要修繕，需要結些善緣？若是我可以捐銀十兩，以求庇佑。", targetId: "c2_A" },
+                    { label: "B：算了，這個機緣所受不起，您另尋他人吧。", targetId: "c2_B" }
+                ]
+            },
+            {
+                id: "c2_A",
+                scene: "scene3_temple",
+                speaker: "主角",
+                imageCode: "13",
+                action: "主角手伸入衣袖中正欲拿錢",
+                text: "老先生，可是這廟準備要修繕，需要結些善緣？若是我可以捐銀十兩，以求庇佑。",
+                nextId: "s3_after_c2"
+            },
+            {
+                id: "c2_B",
+                scene: "scene3_temple",
+                speaker: "主角",
+                imageCode: "14",
+                action: "主角回頭就走",
+                text: "算了，這個機緣所受不起，您另尋他人吧。",
+                nextId: "s3_after_c2"
+            },
+            {
+                id: "s3_after_c2",
+                scene: "scene3_temple",
+                speaker: "廟祝",
+                imageCode: "15",
+                audioCode: "22",
+                action: "廟祝再次擺手，並引主角入內",
+                text: "後生，別急，我並非圖利。而是小廟有件奇物，想讓你長長眼。跟我來罷。"
+            },
+            {
+                scene: "scene3_temple",
+                speaker: "廟祝",
+                imageCode: "16",
+                audioCode: "23",
+                action: "廟祝拿出了一個用柏木做的枕頭",
+                text: "來，後生，你累了吧，這裡有個柏木枕，你先休息一下吧。"
+            },
+            {
+                scene: "scene3_temple",
+                speaker: "主角",
+                action: "主角打了個哈欠，接過那個木枕，並好奇地看向手中的木枕",
+                text: "老先生，我確實有些乏了，先休息一會兒。麻煩老先生等會兒再讓我見識見識那寶物了。"
+            },
+            {
+                scene: "scene3_temple",
+                speaker: "主角",
+                isThought: true,
+                imageCode: "17",
+                action: "主角拿起木枕，看了看木枕後方的裂縫，做疑惑貌",
+                text: "奇怪，這個木枕後方怎麼有一小裂縫。罷了，先睡吧。",
+                choicePrompt: "【枕上柏木枕，闔眼入睡】"
+            },
+
+            // --- 場景四：夢中 ---
+            {
+                scene: "scene4_dream_palace",
+                speaker: "旁白",
+                imageCode: "18",
+                audioCode: "25",
+                action: "夢境初啟，金光萬丈",
+                text: "在夢中，他先是看到朱紅色的大門為他敞開。穿過朱門後，看見了金碧輝煌的宮殿，一座接著一座，似是天上的宮闕一般，好不夢幻。"
+            },
+            {
+                scene: "scene4_dream_palace",
+                speaker: "主角",
+                action: "主角面露喜色",
+                text: "原來這世界還有這般有趣的地方。"
+            },
+            {
+                scene: "scene4_dream_wedding",
+                speaker: "旁白",
+                imageCode: "19",
+                audioCode: "28",
+                action: "鼓樂齊鳴，鞭炮與慶賀聲不斷",
+                text: "接著，他滿面紅光的坐在馬上，身後跟著接親的隊伍，鼓聲、嗩吶聲、慶賀聲不絕於耳。"
+            },
+            {
+                scene: "scene4_dream_wedding",
+                speaker: "旁白",
+                imageCode: "20",
+                audioCode: "29",
+                action: "紅燭高照，喜氣洋洋",
+                text: "下一刻，他來到了張燈結綵、貼滿囍字的房間中。面前站著一位身著華麗紅嫁衣、蓋著紅蓋頭的女子。身旁還有一位穿著官服，面露喜色的老先生牽著他與那位女子的手，並將他們往堂屋後的房間送去。"
+            },
+            {
+                scene: "scene4_dream_wedding",
+                speaker: "旁白",
+                imageCode: "21",
+                audioCode: "30",
+                blackout: true,
+                action: "歲月流轉，兒女繞膝",
+                text: "眼前畫面一黑，他與那位貌美的女子身邊，已經圍繞著四個男孩、兩個女孩了。闔家其樂融融，令人稱羨。"
+            },
+            {
+                scene: "scene4_dream_court",
+                speaker: "旁白",
+                imageCode: "22",
+                audioCode: "31",
+                blackout: true,
+                action: "金鑾殿上，聖旨宣讀",
+                text: "眼前再次一黑，這次來到了皇宮大殿之內。他跪伏在地上，聽到有人念道：「奉天承運，皇帝制曰⋯⋯今擢升秘書郎為黃門郎，欽此。」他連忙叩頭謝恩。"
+            },
+            {
+                scene: "scene4_dream_court",
+                speaker: "旁白",
+                imageCode: "23",
+                audioCode: "32",
+                action: "平步青雲，府邸華貴",
+                text: "他意氣風發的過了幾年後。"
+            },
+            {
+                scene: "scene4_dream_court",
+                speaker: "妻子",
+                imageCode: "24",
+                audioCode: "33",
+                action: "妻子輕聲問道",
+                text: "夫君，你可曾想回家鄉看看？",
+                branchOptions: [
+                    { label: "A：有點想了。娘子，不如我們一起回去？", targetId: "c3_A", setState: { choice3: "A" } },
+                    { label: "B：那個窮鄉僻壤回他幹嘛？我還沒享受夠呢。", targetId: "c3_B", setState: { choice3: "B" } }
+                ]
+            },
+            {
+                id: "c3_A",
+                scene: "scene4_dream_court",
+                speaker: "主角",
+                action: "溫聲握住妻子的手",
+                text: "有點想了。娘子，不如我們一起回去？"
+            },
+            {
+                scene: "scene4_dream_wedding",
+                speaker: "旁白",
+                imageCode: "25",
+                audioCode: "35",
+                action: "歲月靜好，頤養天年",
+                text: "數年後，他逐漸年老體衰。皇帝准他退隱山林、頤養天年。又是幾年過去。最終，他無病無災的駕鶴歸去。",
+                choicePrompt: "【壽終正寢，自夢中驚醒】",
+                nextId: "s5_start"
+            },
+            {
+                id: "c3_B",
+                scene: "scene4_dream_court",
+                speaker: "主角",
+                action: "得意揮袖，神色驕矜",
+                text: "那個窮鄉僻壤回他幹嘛？我還沒享受夠呢。"
+            },
+            {
+                scene: "scene4_dream_fall",
+                speaker: "旁白",
+                imageCode: "26",
+                audioCode: "37",
+                action: "盛極而衰，風雪交加",
+                text: "但樂極生悲，他因被金錢、權勢沖昏了頭，做出欺上瞞下之行徑。故被皇帝下令抄沒家產、發配邊疆。此時他已漸年老體衰，在發配的路上，受邪氣入體，因此故去。",
+                choicePrompt: "【氣絕身亡，自夢中驚醒】",
+                nextId: "s5_start"
+            },
+
+            // --- 場景五：太虛幻境 ---
+            {
+                id: "s5_start",
+                scene: "scene5_return",
+                speaker: "警幻仙子",
+                imageCode: "27",
+                audioCode: "38",
+                action: "警幻仙子向一臉迷茫的主角問道",
+                text: "你此次入紅塵可有收穫？",
+                conditionalNext: { stateKey: "choice3", map: { "A": "s5_resp_A", "B": "s5_resp_B" } }
+            },
+            {
+                id: "s5_resp_A",
+                scene: "scene5_return",
+                speaker: "主角",
+                action: "主角一臉眷戀，四處張望",
+                text: "我也不知。仙子，我那妻兒還好嗎？",
+                nextId: "s5_end"
+            },
+            {
+                id: "s5_resp_B",
+                scene: "scene5_return",
+                speaker: "主角",
+                imageCode: "28",
+                action: "主角看了看、摸了摸自己的身體，始是疑惑，後來狂喜",
+                text: "我沒死？哈哈哈，我沒死！",
+                nextId: "s5_end"
+            },
+            {
+                id: "s5_end",
+                scene: "scene5_return",
+                speaker: "警幻仙子",
+                imageCode: "29",
+                audioCode: "41",
+                hitEffect: true,
+                whiteoutToNext: true,
+                action: "警幻仙子嘆了嘆氣，拿起手中戒尺，向主角頭上敲去",
+                text: "唉，你這頑石。看來還不夠啊。",
+                choicePrompt: "【被戒尺敲醒，再度墜入紅塵（進入輪迴二）】"
+            },
+
+            // --- 場景六：輪迴二：枕中記 ---
+            {
+                scene: "scene6_title",
+                speaker: "旁白",
+                imageCode: "30",
+                isFullscreenTitle: true,
+                text: ""
+            },
+            {
+                scene: "scene6_title",
+                speaker: "旁白",
+                imageCode: "31",
+                audioCode: "42",
+                action: "開元盛世，長街繁華",
+                text: "唐玄宗開元年間，街道繁華、夜不閉戶，可謂太平盛世。"
+            },
+            {
+                scene: "scene6_title",
+                speaker: "旁白",
+                imageCode: "32",
+                audioCode: "43",
+                action: "暮色四合，道士緩步入店",
+                text: "這天，天色漸晚。一位道士從遠方走來，來到一間客棧，準備休息。"
+            },
+            {
+                scene: "scene6_inn",
+                speaker: "旁白",
+                imageCode: "33",
+                audioCode: "44",
+                action: "門外馬蹄聲響，一青年勒馬停駐",
+                text: "他坐下沒多久，便看到客棧門口來了一位年輕人。那年輕人身穿著有些破舊的短襖，騎著一匹青馬。"
+            },
+            {
+                scene: "scene6_inn",
+                speaker: "旁白",
+                imageCode: "34",
+                audioCode: "45",
+                action: "青年低頭打量自己一身破舊短襖",
+                text: "那年輕人也看到了道士。他看到對方正在聊天，並發現連一個道士的口才都比自己還要好。再看看自己一身破爛，感到慚愧。"
+            },
+            {
+                scene: "scene6_inn",
+                speaker: "主角",
+                action: "主角垂頭喪氣貌",
+                text: "唉，想我也是一介大丈夫，怎落得這一個境地？要錢沒幾個，要命倒是爛命有一條，唉。"
+            },
+            {
+                scene: "scene6_inn",
+                speaker: "道士",
+                imageCode: "35",
+                audioCode: "47",
+                action: "道士撫鬚微笑，打量著青年",
+                text: "小兄弟，我看你身材壯實、能説會道，何故説這種話呢？",
+                branchOptions: [
+                    { label: "A：唉，沒什麼。", targetId: "c4_A" },
+                    { label: "B：啥狗屁能説會道？啥狗屁身材壯實？想我還是讀過幾年書的，可就是沒人要！", targetId: "c4_B" }
+                ]
+            },
+            {
+                id: "c4_A",
+                scene: "scene6_inn",
+                speaker: "主角",
+                imageCode: "36",
+                action: "拿起桌上的酒碗，一口喝了下去",
+                text: "唉，沒什麼。"
+            },
+            {
+                scene: "scene6_inn",
+                speaker: "道士",
+                audioCode: "49",
+                action: "溫和勸慰",
+                text: "小兄弟，說出來會好點的。說吧。",
+                nextId: "s6_c4_merge"
+            },
+            {
+                id: "c4_B",
+                scene: "scene6_inn",
+                speaker: "主角",
+                imageCode: "37",
+                action: "主角做憤懣貌",
+                text: "啥狗屁能説會道？啥狗屁身材壯實？想我還是讀過幾年書的，可就是沒人要！"
+            },
+            {
+                scene: "scene6_inn",
+                speaker: "主角",
+                action: "主角做憤懣貌",
+                text: "上回我看上那崔員外家的女兒，結果人家壓根連正眼都不瞧我一眼。我向他搭話，更是被他們家的家丁給趕了出來。"
+            },
+            {
+                scene: "scene6_inn",
+                speaker: "主角",
+                action: "主角做憤懣貌",
+                text: "你說這樣的日子，我不是爛命一條是什麼？",
+                nextId: "s6_c4_merge"
+            },
+            {
+                id: "s6_c4_merge",
+                scene: "scene6_inn",
+                speaker: "道士",
+                audioCode: "53",
+                action: "神色從容，含笑相詢",
+                text: "那你有什麼念想不妨說來給貧道聽聽？",
+                branchOptions: [
+                    { label: "A：說給你聽？可這有什麼用呢？今天就到這了，我有些乏了，但謝謝老哥了。", targetId: "c5_A" },
+                    { label: "B：說給你聽？可這有什麼用呢？罷了，今天能聊到這也是緣分，我就講一講吧。", targetId: "c5_B" }
+                ]
+            },
+            {
+                id: "c5_A",
+                scene: "scene6_inn",
+                speaker: "主角",
+                imageCode: "38",
+                action: "擺手婉拒，打了個哈欠",
+                text: "說給你聽？可這有什麼用呢？今天就到這了，我有些乏了，但謝謝老哥了。"
+            },
+            {
+                scene: "scene6_inn",
+                speaker: "道士",
+                imageCode: "39",
+                audioCode: "55",
+                action: "道士將兩端有孔洞的青瓷枕拿給主角",
+                text: "行，小兄弟。我這裡剛好有個瓷枕或許能夠助你心想事成，不如你先拿去用吧。",
+                nextId: "s6_millet"
+            },
+            {
+                id: "c5_B",
+                scene: "scene6_inn",
+                speaker: "主角",
+                imageCode: "40",
+                action: "先是嘆氣，隨即話鋒一轉",
+                text: "說給你聽？可這有什麼用呢？罷了，今天能聊到這也是緣分，我就講一講吧。"
+            },
+            {
+                scene: "scene6_inn",
+                speaker: "主角",
+                action: "主角昂起頭說道",
+                text: "你別看我這樣，我的志向還是很遠大的。"
+            },
+            {
+                scene: "scene6_inn",
+                speaker: "主角",
+                action: "主角做憤懣貌",
+                text: "俗話說男子漢就應當建功立業、封侯拜相，過上錦衣玉食的日子。可是呢？想我也是苦讀詩書之人，可如今都年過三十了，卻連個功名都沒撈到。而且身邊也沒有個美嬌妻陪，只能每日抱著我那耕田的老牛睡。"
+            },
+            {
+                scene: "scene6_inn",
+                speaker: "旁白",
+                imageCode: "38",
+                audioCode: "59",
+                action: "倦意襲來，神思恍惚",
+                text: "這時，他打了個哈欠，眼皮逐漸沉重。"
+            },
+            {
+                scene: "scene6_inn",
+                speaker: "道士",
+                imageCode: "39",
+                audioCode: "60",
+                action: "道士將兩端有孔洞的青瓷枕拿給主角",
+                text: "小兄弟，你真是個辛苦人啊。我看你有些乏了，我這有個神奇的枕頭，或許能夠助你心想事成，不如你先拿去用吧。",
+                nextId: "s6_millet"
+            },
+            {
+                id: "s6_millet",
+                scene: "scene6_inn",
+                speaker: "道士",
+                imageCode: "41",
+                audioCode: "61",
+                action: "道士轉頭向灶台方向喊道",
+                text: "店小二，我有些餓了，來碗黃粱米飯！"
+            },
+            {
+                scene: "scene6_inn",
+                speaker: "店小二",
+                imageCode: "42",
+                audioCode: "62",
+                action: "店小二繫著圍裙應聲",
+                text: "誒，這就給您蒸上。"
+            },
+            {
+                scene: "scene6_inn",
+                speaker: "旁白",
+                imageCode: "43",
+                audioCode: "63",
+                whiteout: true,
+                action: "雲霧漸起，畫面變白",
+                text: "之後，那年輕人就枕著青瓷枕，沉沉的睡去。",
+                choicePrompt: "【枕上青瓷枕，步入枕中洞天】"
+            },
+
+            // --- 場景七：夢中 ---
+            {
+                scene: "scene7_dream_rise",
+                speaker: "旁白",
+                imageCode: "44",
+                audioCode: "64",
+                action: "青瓷枕竅化作通幽門戶",
+                text: "睡夢中，他見前方有個洞，像是可以進入的，便走了進去。他來到了一間房屋中，這正是他的家。家中有一位貌美的女子，正是他的心上人，崔員外之女。"
+            },
+            {
+                scene: "scene7_dream_rise",
+                speaker: "旁白",
+                imageCode: "45",
+                audioCode: "65",
+                action: "門外鑼鼓喧天，喜報登門",
+                text: "下一秒，門外敲鑼打鼓聲傳來。門外的人喊道：「盧進士，在家嗎？我來給你送官服了。」"
+            },
+            {
+                scene: "scene7_dream_rise",
+                speaker: "旁白",
+                imageCode: "46",
+                audioCode: "66",
+                action: "平步青雲，位極人臣",
+                text: "然後他就好像在看電影般，看著自己一路高升。從校書郎開始，到縣尉，再到監察御史，最後到了宰相，並且有了賢相的稱號。這一切都非常順利。",
+                branchOptions: [
+                    { label: "A：激流勇退", targetId: "c6_A" },
+                    { label: "B：繼續享福", targetId: "c6_B" }
+                ]
+            },
+            {
+                id: "c6_A",
+                scene: "scene7_dream_rise",
+                speaker: "旁白",
+                imageCode: "47",
+                audioCode: "67",
+                action: "急流勇退，歸隱田園",
+                text: "正當他仕途最盛之時，他選擇了激流勇退，返鄉養老。最終得以善終。",
+                nextId: "s7_wake"
+            },
+            {
+                id: "c6_B",
+                scene: "scene7_dream_execution",
+                speaker: "旁白",
+                imageCode: "48",
+                audioCode: "68",
+                action: "功高震主，大禍臨頭",
+                text: "但好景不常，因他位高權重，被人構陷造反，故被皇帝下令斬首。此時他才恍然大悟。"
+            },
+            {
+                scene: "scene7_dream_execution",
+                speaker: "主角",
+                blackout: true,
+                action: "主角哭著說道，劊子手舉刀砍下，畫面一黑",
+                text: "想當初我家有良田數畝，不愁溫飽，卻還不知足，想著高官厚祿。如今想來那個整天騎著馬悠悠哉哉的生活，才是最好的啊！可惜一切都回不去了！",
+                nextId: "s7_wake"
+            },
+            {
+                id: "s7_wake",
+                scene: "scene7_wake",
+                speaker: "旁白",
+                imageCode: "49",
+                audioCode: "70",
+                whiteout: true,
+                action: "煙霧瀰漫，畫面變白",
+                text: "他醒來後四處環視，什麼都沒看到，只看到蒸籠還在冒著煙。",
+                choicePrompt: "【一鍋黃粱未熟，神魂重返太虛幻境】"
+            },
+
+            // --- 場景八：太虛幻境 ---
+            {
+                scene: "scene8_return",
+                speaker: "警幻仙子",
+                imageCode: "50",
+                audioCode: "71",
+                action: "警幻仙子手拿著戒尺問道",
+                text: "人生如夢，你可有何體悟？"
+            },
+            {
+                scene: "scene8_return",
+                speaker: "主角",
+                action: "主角若有所思地回答",
+                text: "人生在世，榮華富貴，榮辱得失，都不過是一場空。"
+            },
+            {
+                scene: "scene8_return",
+                speaker: "警幻仙子",
+                imageCode: "51",
+                audioCode: "73",
+                hitEffect: true,
+                whiteoutToNext: true,
+                action: "警幻仙子拿起手中戒尺，朝主角頭上敲去",
+                text: "還算你有些慧根，但還不夠。",
+                choicePrompt: "【戒尺落下，再度墜入紅塵（進入輪迴三）】"
+            },
+
+            // --- 場景九：輪迴三：南柯太守傳 ---
+            {
+                scene: "scene9_title",
+                speaker: "旁白",
+                imageCode: "52",
+                isFullscreenTitle: true,
+                text: ""
+            },
+            {
+                scene: "scene9_title",
+                speaker: "旁白",
+                imageCode: "53",
+                audioCode: "74",
+                action: "古槐樹下，酒罈羅列",
+                text: "唐德宗貞元年間，吳、楚一帶有一位名叫淳于棼的遊俠義士。他生性豪爽，喜歡結交朋友，卻因酒後失態，得罪了主帥而遭到革職。從此以後，他整日借酒消愁，經常與朋友在家門前的大槐樹下飲酒作樂。"
+            },
+            {
+                scene: "scene9_tree",
+                speaker: "主角",
+                imageCode: "54",
+                action: "主角拿起酒杯，一飲而盡",
+                text: "唉，想我淳于棼也是堂堂七尺男兒，曾經也是個副將，如今卻落得如此田地！真是懷才不遇啊！"
+            },
+            {
+                scene: "scene9_tree",
+                speaker: "朋友",
+                audioCode: "76",
+                action: "舉杯相勸，豪爽大笑",
+                text: "淳于兄，過去的事情就別再提了。今日咱們不醉不歸！"
+            },
+            {
+                scene: "scene9_tree",
+                speaker: "主角",
+                action: "主角大笑，與朋友共飲",
+                text: "說得好！來，乾杯！"
+            },
+            {
+                scene: "scene9_tree",
+                speaker: "旁白",
+                imageCode: "55",
+                audioCode: "78",
+                action: "夜色漸深，酒意上湧",
+                text: "三人飲酒至深夜，淳于棼終於不勝酒力，醉倒在座位上。兩位朋友將他扶回家中，讓他躺在客堂東面的廊簷下休息。",
+                choicePrompt: "【醉臥東廊，神遊恍惚】"
+            },
+
+            // --- 場景十：大槐安國與南柯郡 ---
+            {
+                scene: "scene10_palace",
+                speaker: "旁白",
+                imageCode: "56",
+                audioCode: "79",
+                action: "朦朧燈影中，兩名紫衣使者躬身而立",
+                text: "朦朧之間，淳于棼看見兩位身穿紫衣的使者來到面前。"
+            },
+            {
+                scene: "scene10_palace",
+                speaker: "使者",
+                audioCode: "80",
+                action: "拱手行禮，神色恭謹",
+                text: "奉槐安國國王之命，特來迎接公子入宮覲見。"
+            },
+            {
+                scene: "scene10_palace",
+                speaker: "主角",
+                action: "主角一臉疑惑",
+                text: "槐安國？這是什麼地方？"
+            },
+            {
+                scene: "scene10_palace",
+                speaker: "使者",
+                audioCode: "82",
+                action: "側身引路",
+                text: "公子不必多問，請隨我等前往便是。"
+            },
+            {
+                scene: "scene10_palace",
+                speaker: "旁白",
+                imageCode: "57",
+                audioCode: "83",
+                action: "馬車疾馳，駛入古槐樹洞之中",
+                text: "淳于棼跟隨使者上了馬車，竟一路駛進自家大槐樹的樹洞之中。不久，眼前出現一座宏偉的城池，城門上赫然寫著「大槐安國」。"
+            },
+            {
+                scene: "scene10_palace",
+                speaker: "主角",
+                action: "主角驚訝地環顧四周",
+                text: "我的天啊！這世間竟還有如此奇異的地方？"
+            },
+            {
+                scene: "scene10_palace",
+                speaker: "旁白",
+                imageCode: "58",
+                audioCode: "85",
+                action: "金殿之上，國王含笑賜婚",
+                text: "入宮之後，國王告知淳于棼，自己早已與他的父親約定婚事，要將二女兒瑤芳公主許配給他。"
+            },
+            {
+                scene: "scene10_palace",
+                speaker: "國王",
+                audioCode: "86",
+                action: "端坐龍椅，威嚴而和悅",
+                text: "淳于棼，今日孤便將瑤芳公主許配於你，望你日後好好待她。"
+            },
+            {
+                scene: "scene10_palace",
+                speaker: "主角",
+                isThought: true,
+                imageCode: "59",
+                action: "主角滿臉疑惑",
+                text: "什麼？娶公主？而且我父親前陣子不是才落到敵人手裡，不知生死嗎？怎麼還幫我談了個親事？"
+            },
+            {
+                scene: "scene10_nanke",
+                speaker: "旁白",
+                imageCode: "60",
+                audioCode: "88",
+                action: "婚禮盛大，故友重逢",
+                text: "不久，淳于棼與瑤芳公主完婚，過上了富足的生活。更令他驚喜的是，他竟在宮中遇見了昔日好友周弁與田子華。三人久別重逢，相談甚歡。"
+            },
+            {
+                scene: "scene10_nanke",
+                speaker: "旁白",
+                imageCode: "61",
+                audioCode: "89",
+                action: "走馬上任，治理南柯",
+                text: "後來，國王任命淳于棼為南柯郡太守，並派周弁、田子華協助治理。淳于棼帶著公主前往南柯郡，在三人的治理下，當地百姓安居樂業。"
+            },
+            {
+                scene: "scene10_nanke",
+                speaker: "百姓",
+                audioCode: "90",
+                action: "街市之間交口稱讚",
+                text: "太守大人真是愛民如子啊。"
+            },
+            {
+                scene: "scene10_nanke",
+                speaker: "百姓",
+                audioCode: "91",
+                action: "連連點頭附和",
+                text: "是啊，自從大人上任，咱們的日子越過越好了。"
+            },
+            {
+                scene: "scene10_nanke",
+                speaker: "旁白",
+                imageCode: "62",
+                audioCode: "92",
+                action: "二十載春秋，榮華極盛",
+                text: "淳于棼這一當便是二十年，期間生了五男二女，官位、財富與聲望皆達到頂峰，可謂享盡人間榮華富貴。"
+            },
+            {
+                scene: "scene10_nanke",
+                speaker: "主角",
+                action: "主角舉杯暢飲",
+                text: "哈哈哈，想不到我淳于棼也有今日。這才是人生啊！"
+            },
+
+            // --- 場景十一：兵敗喪妻與遣返 ---
+            {
+                scene: "scene11_war_grief",
+                speaker: "旁白",
+                imageCode: "63",
+                audioCode: "94",
+                action: "戰火突至，禍不單行",
+                text: "然而，好景不常。某日，檀蘿國侵犯南柯郡，淳于棼派好友周弁領兵迎戰，不料周弁輕敵冒進，遭到敵軍擊敗。不久，周弁因病去世，而瑤芳公主也染病身亡。"
+            },
+            {
+                scene: "scene11_war_grief",
+                speaker: "主角",
+                imageCode: "64",
+                action: "主角悲痛欲絕",
+                text: "公主！妳醒醒啊！妳不是說好要陪我一輩子的嗎？"
+            },
+            {
+                scene: "scene11_war_grief",
+                speaker: "旁白",
+                imageCode: "65",
+                audioCode: "96",
+                action: "護喪還朝，君王猜忌",
+                text: "淳于棼悲痛萬分，辭去太守之職，護送公主靈柩返回京城。然而，他多年來權勢日盛，早已引起國王猜忌。國王於是下令削去他的侍衛，禁止他與外人往來，並要求他返回故鄉。",
+                branchOptions: [
+                    { label: "A：辭官出家", targetId: "c7_A" },
+                    { label: "B：這裡就是我的故鄉", targetId: "c7_B" }
+                ]
+            },
+            {
+                id: "c7_A",
+                scene: "scene11_war_grief",
+                speaker: "主角",
+                action: "長嘆一聲，拂袖而去",
+                text: "行吧，既然大王不喜我，那我便辭官出家，當個雲遊天下的老道吧。"
+            },
+            {
+                scene: "scene12_anthill",
+                speaker: "旁白",
+                imageCode: "66",
+                audioCode: "98",
+                whiteout: true,
+                action: "身形化霧，凌空飄蕩",
+                text: "他一說完，便化作一陣雲霧，飄走了。"
+            },
+            {
+                scene: "scene12_anthill",
+                speaker: "旁白",
+                imageCode: "67",
+                audioCode: "99",
+                action: "低頭俯瞰，豁然開朗",
+                text: "飄著飄著，他竟看到一棵大槐樹。樹底下，是密密麻麻的螞蟻。此時，他也真正地了悟真相。",
+                choicePrompt: "【了悟真相，重返太虛幻境】",
+                nextId: "s13_start"
+            },
+            {
+                id: "c7_B",
+                scene: "scene11_war_grief",
+                speaker: "主角",
+                imageCode: "68",
+                action: "跪伏殿前，不解相問",
+                text: "大王，這裡不就是臣的家嗎？為何還要臣返回故鄉？"
+            },
+            {
+                scene: "scene11_war_grief",
+                speaker: "國王",
+                audioCode: "100",
+                action: "仰天大笑，語帶深意",
+                text: "哈哈哈，你本是人世間來的人，這裡又怎會是你的家呢？"
+            },
+            {
+                scene: "scene11_war_grief",
+                speaker: "主角",
+                imageCode: "69",
+                action: "主角一臉茫然",
+                text: "人世間？"
+            },
+            {
+                scene: "scene11_war_grief",
+                speaker: "旁白",
+                audioCode: "102",
+                action: "前塵記憶湧上心頭",
+                text: "聽到這句話，淳于棼忽然想起自己當初進入槐安國的經過，這才意識到眼前的一切或許只是一場夢。並向國王請求返鄉。"
+            },
+            {
+                scene: "scene11_war_grief",
+                speaker: "旁白",
+                imageCode: "70",
+                audioCode: "103",
+                action: "紫衣使者駕車穿出樹洞",
+                text: "兩位紫衣使者隨即帶他離開。馬車穿過城門與樹洞，最後竟回到了自己的家中。",
+                choicePrompt: "【穿出古槐樹洞，神魂歸位】"
+            },
+
+            // --- 場景十二：掘樹見蟻 ---
+            {
+                scene: "scene12_anthill",
+                speaker: "旁白",
+                imageCode: "71",
+                audioCode: "104",
+                action: "夕陽斜照，一切如故",
+                text: "淳于棼走進客堂，赫然看見自己的身體正躺在東面的廊簷下。兩位朋友仍坐在一旁洗腳，夕陽才剛照進屋內。"
+            },
+            {
+                scene: "scene12_anthill",
+                speaker: "使者們",
+                audioCode: "105",
+                action: "聲音如遠空回響",
+                text: "淳于棼！淳于棼！"
+            },
+            {
+                scene: "scene12_anthill",
+                speaker: "旁白",
+                imageCode: "72",
+                audioCode: "106",
+                blackout: true,
+                action: "身軀一震，自醉夢中驚醒",
+                text: "淳于棼猛然驚醒。"
+            },
+            {
+                scene: "scene12_anthill",
+                speaker: "主角",
+                action: "主角驚訝地環顧四周",
+                text: "啊，我回來了？"
+            },
+            {
+                scene: "scene12_anthill",
+                speaker: "朋友",
+                audioCode: "108",
+                action: "擦著腳，笑著打趣",
+                text: "淳于兄，你總算醒了。這一覺睡得可真久啊！"
+            },
+            {
+                scene: "scene12_anthill",
+                speaker: "主角",
+                action: "神色激動，仍沉浸在二十年太守生涯中",
+                text: "我剛才明明還是槐安國的駙馬，還當了二十年的南柯太守啊。"
+            },
+            {
+                scene: "scene12_anthill",
+                speaker: "朋友",
+                audioCode: "110",
+                action: "搖頭失笑",
+                text: "駙馬？太守？你是不是還沒酒醒啊？"
+            },
+            {
+                scene: "scene12_anthill",
+                speaker: "旁白",
+                imageCode: "73",
+                audioCode: "111",
+                action: "三人秉燭掘開古槐根下",
+                text: "淳于棼將夢中經歷告訴兩位朋友，三人隨即前往大槐樹下查看，竟在樹洞中發現一座巨大的蟻穴。洞穴中央有兩隻體型較大的螞蟻，周圍還有許多螞蟻守衛。"
+            },
+            {
+                scene: "scene12_anthill",
+                speaker: "主角",
+                action: "主角震驚地指著蟻穴",
+                text: "這……這不就是槐安國的皇宮嗎？那兩隻大螞蟻，莫非就是國王與王后？"
+            },
+            {
+                scene: "scene12_anthill",
+                speaker: "旁白",
+                audioCode: "113",
+                action: "南枝之下，又見蟻穴",
+                text: "三人繼續挖掘，竟又發現另一處蟻穴，其位置正好與夢中的南柯郡相符。眼前的一切，竟與淳于棼夢中的經歷一一對應。"
+            },
+            {
+                scene: "scene12_anthill",
+                speaker: "主角",
+                imageCode: "74",
+                action: "主角低頭嘆息",
+                text: "原來如此！我夢中享盡榮華富貴，當了二十年的太守，醒來卻不過是樹下的一場幻夢！",
+                choicePrompt: "【萬境歸空，重返太虛幻境】",
+                nextId: "s13_start"
+            },
+
+            // --- 場景十三：太虛幻境・終章 ---
+            {
+                id: "s13_start",
+                scene: "scene13_return",
+                speaker: "旁白",
+                imageCode: "75",
+                audioCode: "115",
+                whiteout: true,
+                action: "雲霧散去，牌樓重現",
+                text: "一陣雲霧散去，主角再次回到了太虛幻境。"
+            },
+            {
+                scene: "scene13_return",
+                speaker: "警幻仙子",
+                audioCode: "116",
+                action: "仙子含笑靜立，目光溫潤",
+                text: "如何？這次入世，你又有何體悟？"
+            },
+            {
+                scene: "scene13_return",
+                speaker: "主角",
+                action: "神色平靜，再無波瀾",
+                text: "人生在世，功名富貴、榮辱得失，皆如夢幻，終會有消散的一天。"
+            },
+            {
+                scene: "scene13_return",
+                speaker: "主角",
+                action: "拱手一禮，語氣淡然",
+                text: "原來焦湖一夢、黃粱一夢、南柯一夢皆為一理。"
+            },
+            {
+                scene: "scene13_return",
+                speaker: "警幻仙子",
+                imageCode: "76",
+                audioCode: "119",
+                action: "警幻仙子微微點頭",
+                text: "不錯，你如今總算有些領悟了。"
+            },
+            {
+                scene: "scene13_return",
+                speaker: "警幻仙子",
+                audioCode: "120",
+                action: "最後一問，聲如清磬",
+                text: "痴兒，如此你還願往紅塵嗎？"
+            },
+            {
+                scene: "scene13_return",
+                speaker: "主角",
+                imageCode: "77",
+                action: "淡然一笑，塵心盡滅",
+                text: "不了不了，歷經三夢，我早已勘破。任憑外頭夢幻繁華，不過心中一頑石也。"
+            },
+            {
+                scene: "scene13_stone",
+                speaker: "警幻仙子",
+                imageCode: "01",
+                audioCode: "122",
+                isEnding: true,
+                whiteout: true,
+                action: "警幻仙子揮袖，雲霧消退後，僅剩下青埂峰巔上一顆巨石",
+                text: "不錯不錯，看來我的使命已經完成。去吧。"
+            }
+        ];
+
+        /**
+         * ==========================================
+         * 5. 畫面渲染與分支推進控制
+         * ==========================================
+         */
+        let currentIndex = 0;
+        let isTransitioning = false;
+        let storyState = { choice3: "B" };
+
+        function findIndexById(targetId) {
+            return scriptLines.findIndex(line => line.id === targetId);
+        }
+
+        function jumpToScene(sceneKey, toastLabel) {
+            const idx = scriptLines.findIndex(line => line.scene === sceneKey);
+            if (idx >= 0) {
+                currentIndex = idx;
+                renderCurrentLine();
+                showToast(`已跳轉至「${toastLabel}」`);
+            }
+        }
+
+        function renderCurrentLine() {
+            const item = scriptLines[currentIndex];
+            if (!item) return;
+
+            const config = sceneConfigs[item.scene] || sceneConfigs["scene13_return"];
+
+            document.body.className = `min-h-screen flex flex-col items-center justify-between p-4 sm:p-6 md:p-8 transition-colors duration-1000 relative ${config.bgClass}`;
+            document.getElementById('bg-mist').style.background = config.mist;
+            document.getElementById('scene-badge').textContent = config.title;
+            const pct = Math.min(100, Math.round(((currentIndex + 1) / scriptLines.length) * 100));
+            document.getElementById('step-counter').textContent = `進度：${pct}%`;
+            document.getElementById('visual-backdrop').innerHTML = config.backdropHTML;
+
+            // 全版面章節片頭控制（輪迴一：04、輪迴二：30、輪迴三：52）
+            const fsOverlay = document.getElementById('fullscreen-chapter-overlay');
+            const fsImg = document.getElementById('fullscreen-chapter-img');
+            if (item.isFullscreenTitle) {
+                fsImg.classList.add('hidden', 'opacity-0');
+                fsOverlay.classList.remove('pointer-events-none');
+                requestAnimationFrame(() => {
+                    fsOverlay.classList.remove('opacity-0');
+                });
+                if (item.imageCode) {
+                    activeImageCode = item.imageCode;
+                    setTimeout(() => {
+                        if (scriptLines[currentIndex] === item) {
+                            loadLocalImageByCode(item.imageCode, fsImg, document.getElementById('art-loading-pill'));
+                        }
+                    }, 650);
+                }
+            } else {
+                fsOverlay.classList.add('opacity-0', 'pointer-events-none');
+            }
+
+            loadSceneImage(item.scene, item.imageCode || null);
+
+            if (item.blackout) triggerBlackout();
+            if (item.whiteout) triggerWhiteout();
+
+            const dialogueBox = document.getElementById('dialogue-box');
+            dialogueBox.classList.remove('animate-hit');
+            if (item.hitEffect) {
+                void dialogueBox.offsetWidth;
+                dialogueBox.classList.add('animate-hit');
+                playHitSound();
+            } else {
+                playNote();
+            }
+
+            const startOverlayEl = document.getElementById('start-screen-overlay');
+            const isStartHidden = startOverlayEl && startOverlayEl.classList.contains('hidden');
+            if (voiceEnabled && !isScreenBgmActive && isStartHidden) {
+                speakCurrentLine();
+            } else {
+                stopCurrentVoice();
+            }
+
+            const speakerTag = document.getElementById('speaker-tag');
+            const speakerName = document.getElementById('speaker-name');
+            const thoughtBadge = document.getElementById('inner-thought-badge');
+            const dialogueText = document.getElementById('dialogue-text');
+
+            const displaySpeaker = item.speaker === "主角" ? "你" : item.speaker;
+            speakerName.textContent = displaySpeaker;
+
+            const replayBtn = document.getElementById('replay-voice-btn');
+            if (item.speaker === "主角") {
+                replayBtn.classList.add('hidden');
+            } else {
+                replayBtn.classList.remove('hidden');
+            }
+
+            if (item.speaker === "旁白") {
+                speakerTag.className = "flex items-center gap-2 text-sm sm:text-base font-bold tracking-widest text-stone-400";
+                thoughtBadge.classList.add('hidden');
+                dialogueText.className = "text-base sm:text-lg md:text-xl leading-relaxed sm:leading-loose tracking-wide min-h-[100px] flex items-center text-stone-300/90 animate-fade-up";
+            } else if (item.isThought) {
+                speakerTag.className = "flex items-center gap-2 text-sm sm:text-base font-bold tracking-widest text-sky-300";
+                thoughtBadge.classList.remove('hidden');
+                dialogueText.className = "text-base sm:text-lg md:text-xl leading-relaxed sm:leading-loose tracking-wide min-h-[100px] flex items-center italic text-sky-200/90 animate-fade-up";
+            } else {
+                const colorClass = item.speaker === "警幻仙子" ? "text-rose-300" :
+                                   item.speaker === "廟祝" ? "text-emerald-300" :
+                                   item.speaker === "妻子" ? "text-pink-300" :
+                                   item.speaker === "道士" ? "text-cyan-300" :
+                                   item.speaker === "店小二" ? "text-orange-300" :
+                                   item.speaker === "國王" ? "text-yellow-300" :
+                                   (item.speaker === "使者" || item.speaker === "使者們") ? "text-purple-300" :
+                                   (item.speaker === "朋友" || item.speaker === "百姓") ? "text-teal-300" : "text-amber-300";
+                speakerTag.className = `flex items-center gap-2 text-sm sm:text-base font-bold tracking-widest ${colorClass}`;
+                thoughtBadge.classList.add('hidden');
+                dialogueText.className = "text-base sm:text-lg md:text-xl leading-relaxed sm:leading-loose tracking-wide min-h-[100px] flex items-center font-medium animate-fade-up";
+            }
+
+            dialogueText.innerHTML = `<p class="animate-fade-up">${item.text}</p>`;
+
+            const choicesArea = document.getElementById('choices-area');
+            const continueHint = document.getElementById('continue-hint');
+            choicesArea.innerHTML = "";
+
+            if (item.isEnding) {
+                continueHint.style.visibility = "hidden";
+                choicesArea.innerHTML = `
+                    <div class="p-6 rounded-2xl border border-zinc-400/30 bg-white/[0.04] text-center space-y-4 animate-fade-up">
+                        <div class="text-base sm:text-lg text-zinc-200 font-bold tracking-[0.3em]">
+                            — 塵心已了，三夢皆破 —
+                        </div>
+                        <p class="text-xs sm:text-sm opacity-75 leading-relaxed">
+                            雲霧散盡，青埂峰巔唯有巨石靜默如初。
+                        </p>
+                        <div class="pt-1">
+                            <button onclick="triggerEndingSequence()"
+                                    class="px-8 py-3 rounded-full bg-amber-500/25 hover:bg-amber-500/40 border border-amber-300/60 text-amber-100 text-sm sm:text-base font-bold tracking-[0.35em] pl-[1.35em] shadow-lg transition">
+                                夢醒歸真 ⟶
+                            </button>
+                        </div>
+                    </div>
+                `;
+            } else if (item.branchOptions && item.branchOptions.length > 0) {
+                continueHint.style.visibility = "hidden";
+                item.branchOptions.forEach((opt) => {
+                    const btn = document.createElement('button');
+                    btn.className = "w-full text-left px-5 py-3.5 rounded-xl border border-amber-400/40 bg-amber-500/15 hover:bg-amber-500/30 text-amber-100 text-sm sm:text-base tracking-wide transition-all shadow-lg flex items-center justify-between gap-3 animate-fade-up";
+                    btn.innerHTML = `<span>${opt.label}</span><span class="text-amber-300 shrink-0">⟶</span>`;
+                    btn.onclick = (e) => {
+                        e.stopPropagation();
+                        selectBranch(opt);
+                    };
+                    choicesArea.appendChild(btn);
+                });
+            } else if (item.choicePrompt) {
+                continueHint.style.visibility = "hidden";
+                const btn = document.createElement('button');
+                btn.className = "w-full px-5 py-3.5 rounded-xl border border-amber-400/45 bg-amber-500/20 hover:bg-amber-500/35 text-amber-100 text-sm sm:text-base font-semibold tracking-widest transition-all shadow-lg animate-fade-up";
+                btn.textContent = item.choicePrompt;
+                btn.onclick = (e) => {
+                    e.stopPropagation();
+                    nextLine();
+                };
+                choicesArea.appendChild(btn);
+            } else {
+                continueHint.style.visibility = "visible";
+            }
+        }
+
+        function selectBranch(opt) {
+            if (isTransitioning) return;
+            if (opt.setState) {
+                Object.assign(storyState, opt.setState);
+            }
+            const targetIdx = findIndexById(opt.targetId);
+            if (targetIdx >= 0) {
+                currentIndex = targetIdx;
+                renderCurrentLine();
+            }
+        }
+
+        function nextLine() {
+            if (isTransitioning) return;
+            const item = scriptLines[currentIndex];
+            if (!item) return;
+
+            if (item.isEnding || (item.branchOptions && item.branchOptions.length > 0)) {
+                return;
+            }
+
+            let nextIdx = -1;
+            if (item.conditionalNext) {
+                const stateVal = storyState[item.conditionalNext.stateKey];
+                const mappedId = item.conditionalNext.map[stateVal];
+                if (mappedId) nextIdx = findIndexById(mappedId);
+            } else if (item.nextId) {
+                nextIdx = findIndexById(item.nextId);
+            } else if (currentIndex + 1 < scriptLines.length) {
+                nextIdx = currentIndex + 1;
+            }
+
+            if (nextIdx < 0) return;
+
+            if (item.whiteoutToNext) {
+                isTransitioning = true;
+                stopCurrentVoice();
+                const overlay = document.getElementById('whiteout-overlay');
+                const textEl = document.getElementById('whiteout-text');
+                overlay.classList.remove('opacity-0');
+                textEl.classList.remove('opacity-0');
+
+                setTimeout(() => {
+                    currentIndex = nextIdx;
+                    renderCurrentLine();
+                    setTimeout(() => {
+                        overlay.classList.add('opacity-0');
+                        textEl.classList.add('opacity-0');
+                        isTransitioning = false;
+                    }, 450);
+                }, 750);
+            } else {
+                currentIndex = nextIdx;
+                renderCurrentLine();
+            }
+        }
+
+        function triggerBlackout() {
+            const overlay = document.getElementById('blackout-overlay');
+            const textEl = document.getElementById('blackout-text');
+            overlay.classList.remove('opacity-0');
+            textEl.classList.remove('opacity-0');
+            setTimeout(() => {
+                overlay.classList.add('opacity-0');
+                textEl.classList.add('opacity-0');
+            }, 950);
+        }
+
+        function triggerWhiteout() {
+            const overlay = document.getElementById('whiteout-overlay');
+            const textEl = document.getElementById('whiteout-text');
+            overlay.classList.remove('opacity-0');
+            textEl.classList.remove('opacity-0');
+            setTimeout(() => {
+                overlay.classList.add('opacity-0');
+                textEl.classList.add('opacity-0');
+            }, 1050);
+        }
+
+        function triggerEndingSequence() {
+            if (isTransitioning) return;
+            isTransitioning = true;
+            stopCurrentVoice();
+
+            const whiteoutOverlay = document.getElementById('whiteout-overlay');
+            const whiteoutText = document.getElementById('whiteout-text');
+            const img79Overlay = document.getElementById('ending-image79-overlay');
+            const img79El = document.getElementById('ending-image79-img');
+
+            // 1. 畫面漸漸變白
+            whiteoutOverlay.classList.remove('opacity-0');
+            whiteoutText.classList.remove('opacity-0');
+
+            setTimeout(() => {
+                // 2. 在白幕中顯示全版面圖片79（./圖片/79）
+                img79El.classList.add('hidden', 'opacity-0');
+                img79Overlay.classList.remove('pointer-events-none');
+                requestAnimationFrame(() => {
+                    img79Overlay.classList.remove('opacity-0');
+                });
+
+                activeImageCode = "79";
+                loadLocalImageByCode("79", img79El, document.getElementById('art-loading-pill'));
+
+                setTimeout(() => {
+                    whiteoutOverlay.classList.add('opacity-0');
+                    whiteoutText.classList.add('opacity-0');
+                    isTransitioning = false;
+                }, 600);
+            }, 900);
+        }
+
+        function proceedFromImage79ToEnding() {
+            const img79Overlay = document.getElementById('ending-image79-overlay');
+            img79Overlay.classList.add('opacity-0', 'pointer-events-none');
+            openEndingScreen();
+        }
+
+        function openEndingScreen() {
+            stopGameBgm();
+            const endOverlay = document.getElementById('ending-screen-overlay');
+            const endVideo = document.getElementById('ending-bg-video');
+            if (endVideo) endVideo.play().catch(() => {});
+            endOverlay.classList.remove('hidden', 'pointer-events-none');
+            requestAnimationFrame(() => {
+                endOverlay.classList.remove('opacity-0');
+            });
+            startScreenBgm();
+        }
+
+        function restartDemo() {
+            currentIndex = 0;
+            activeImageCode = null;
+            storyState = { choice3: "B" };
+            renderCurrentLine();
+            showToast("已回到太虛幻境起點");
+        }
+
+        function enterDream() {
+            stopScreenBgm();
+            startGameBgm();
+            const startOverlay = document.getElementById('start-screen-overlay');
+            startOverlay.classList.add('opacity-0', 'pointer-events-none', 'hidden');
+            currentIndex = 0;
+            activeImageCode = null;
+            storyState = { choice3: "B" };
+            renderCurrentLine();
+        }
+
+        function closeEndingAndJump(sceneKey, toastLabel) {
+            stopScreenBgm();
+            startGameBgm();
+            const endOverlay = document.getElementById('ending-screen-overlay');
+            endOverlay.classList.add('opacity-0', 'pointer-events-none');
+            setTimeout(() => {
+                endOverlay.classList.add('hidden');
+            }, 1000);
+            jumpToScene(sceneKey, toastLabel);
+        }
+
+        function returnToStartScreen() {
+            const endOverlay = document.getElementById('ending-screen-overlay');
+            endOverlay.classList.add('opacity-0', 'pointer-events-none');
+            setTimeout(() => {
+                endOverlay.classList.add('hidden');
+            }, 1000);
+
+            const startOverlay = document.getElementById('start-screen-overlay');
+            const startVideo = document.getElementById('start-bg-video');
+            if (startVideo) startVideo.play().catch(() => {});
+
+            // 重新觸發標題逐字漸現與入夢按鈕動畫
+            startOverlay.querySelectorAll('.title-char, #start-enter-btn-wrap').forEach(el => {
+                el.style.animation = 'none';
+                void el.offsetWidth;
+                el.style.animation = '';
+            });
+
+            startOverlay.classList.remove('hidden', 'pointer-events-none');
+            requestAnimationFrame(() => {
+                startOverlay.classList.remove('opacity-0');
+            });
+            startScreenBgm();
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast-msg');
+            toast.textContent = msg;
+            toast.classList.remove('opacity-0');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0');
+            }, 2600);
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (!document.getElementById('start-screen-overlay').classList.contains('hidden')) {
+                if (e.code === 'Space' || e.code === 'Enter') {
+                    e.preventDefault();
+                    enterDream();
+                }
+                return;
+            }
+            if (!document.getElementById('ending-image79-overlay').classList.contains('pointer-events-none')) {
+                if (e.code === 'Space' || e.code === 'Enter') {
+                    e.preventDefault();
+                    proceedFromImage79ToEnding();
+                }
+                return;
+            }
+            if (!document.getElementById('ending-screen-overlay').classList.contains('hidden')) return;
+
+            if (e.code === 'Space' || e.code === 'Enter' || e.code === 'ArrowRight') {
+                e.preventDefault();
+                nextLine();
+            }
+        });
+
+        window.onload = function () {
+            startScreenBgm();
+        };
+    </script>
+</body>
+</html>
