@@ -686,21 +686,22 @@
         }
 
         const resolvedAudioUrlCache = new Map();
+        let detectedAudioExt = null; // 記住已成功載入的音檔副檔名
+        let detectedImageExt = null; // 記住已成功載入的圖片副檔名
+
         function tryPlayLocalAudioCode(code, item, waveEl) {
             const trimmedCode = String(parseInt(code, 10));
             const codeVariants = trimmedCode !== code && !isNaN(parseInt(code, 10)) ? [code, trimmedCode] : [code];
+            const defaultExts = [".mp3", ".MP3", ".m4a", ".M4A", ".wav", ".WAV", ".ogg", ""];
+            const orderedExts = detectedAudioExt
+                ? [detectedAudioExt, ...defaultExts.filter(e => e !== detectedAudioExt)]
+                : defaultExts;
+
             const generatedCandidates = [];
             codeVariants.forEach(c => {
-                generatedCandidates.push(
-                    `./音檔/${c}.mp3`,
-                    `./音檔/${c}.MP3`,
-                    `./音檔/${c}.m4a`,
-                    `./音檔/${c}.M4A`,
-                    `./音檔/${c}.wav`,
-                    `./音檔/${c}.WAV`,
-                    `./音檔/${c}.ogg`,
-                    `./音檔/${c}`
-                );
+                orderedExts.forEach(ext => {
+                    generatedCandidates.push(`./音檔/${c}${ext}`);
+                });
             });
             const candidates = resolvedAudioUrlCache.has(code)
                 ? [resolvedAudioUrlCache.get(code)]
@@ -718,6 +719,10 @@
                     audio.preload = "auto";
                     audio.onloadeddata = () => {
                         resolvedAudioUrlCache.set(code, url);
+                        if (!detectedAudioExt) {
+                            const dotIdx = url.lastIndexOf(".");
+                            if (dotIdx > 6) detectedAudioExt = url.slice(dotIdx);
+                        }
                         currentAudioObj = audio;
                         audio.onended = () => {
                             waveEl.classList.add('hidden');
