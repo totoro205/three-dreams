@@ -685,15 +685,24 @@
 
         const resolvedAudioUrlCache = new Map();
         function tryPlayLocalAudioCode(code, item, waveEl) {
+            const trimmedCode = String(parseInt(code, 10));
+            const codeVariants = trimmedCode !== code && !isNaN(parseInt(code, 10)) ? [code, trimmedCode] : [code];
+            const generatedCandidates = [];
+            codeVariants.forEach(c => {
+                generatedCandidates.push(
+                    `./音檔/${c}.mp3`,
+                    `./音檔/${c}.MP3`,
+                    `./音檔/${c}.m4a`,
+                    `./音檔/${c}.M4A`,
+                    `./音檔/${c}.wav`,
+                    `./音檔/${c}.WAV`,
+                    `./音檔/${c}.ogg`,
+                    `./音檔/${c}`
+                );
+            });
             const candidates = resolvedAudioUrlCache.has(code)
                 ? [resolvedAudioUrlCache.get(code)]
-                : [
-                    `./音檔/${code}.mp3`,
-                    `./音檔/${code}.m4a`,
-                    `./音檔/${code}.wav`,
-                    `./音檔/${code}.ogg`,
-                    `./音檔/${code}`
-                ];
+                : generatedCandidates;
 
             return new Promise((resolve) => {
                 let idx = 0;
