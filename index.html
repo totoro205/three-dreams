@@ -405,11 +405,11 @@
             if (icon) icon.textContent = "🔊";
             if (label) label.textContent = "配樂：開";
             initGameBgmAudio();
-            if (gameBgmUsingFile && gameBgmAudio) {
+            if (gameBgmAudio) {
                 gameBgmAudio.play().catch(() => {});
-            } else {
-                initAudio();
             }
+            initAudio();
+        	}
         }
 
         function stopGameBgm() {
@@ -557,10 +557,8 @@
             updateScreenBgmButtons();
             if (!screenBgmEnabled) return;
             initScreenBgmAudio();
-            if (screenBgmUsingFile && screenBgmAudio) {
+            if (screenBgmAudio) {
                 screenBgmAudio.play().catch(() => {});
-            } else {
-                startAmbientPentatonicLoop();
             }
         }
 
