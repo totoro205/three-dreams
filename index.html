@@ -366,7 +366,9 @@
             if (gameBgmAudio) return;
             const candidates = [
                 "./音檔/124.mp3",
+                "./音檔/124.MP3",
                 "./音檔/124.m4a",
+                "./音檔/124.M4A",
                 "./音檔/124.wav",
                 "./音檔/124.ogg",
                 "./音檔/124"
@@ -381,11 +383,11 @@
                     gameBgmUsingFile = false;
                     return;
                 }
-                audio.src = candidates[idx++];
+                audio.src = encodeURI(candidates[idx++]);
                 audio.load();
             };
 
-            audio.oncanplaythrough = () => {
+            audio.onloadeddata = () => {
                 gameBgmUsingFile = true;
                 if (audioEnabled && !isScreenBgmActive && audio.paused) {
                     audio.play().catch(() => {});
@@ -487,7 +489,9 @@
             if (screenBgmAudio) return;
             const candidates = [
                 "./音檔/123.mp3",
+                "./音檔/123.MP3",
                 "./音檔/123.m4a",
+                "./音檔/123.M4A",
                 "./音檔/123.wav",
                 "./音檔/123.ogg",
                 "./音檔/123"
@@ -502,11 +506,11 @@
                     screenBgmUsingFile = false;
                     return;
                 }
-                audio.src = candidates[idx++];
+                audio.src = encodeURI(candidates[idx++]);
                 audio.load();
             };
 
-            audio.oncanplaythrough = () => {
+            audio.onloadeddata = () => {
                 screenBgmUsingFile = true;
                 if (screenBgmEnabled && isScreenBgmActive && audio.paused) {
                     audio.play().catch(() => {});
@@ -711,14 +715,11 @@
                         resolve(false);
                         return;
                     }
-                    const src = candidates[idx++];
-                    const audio = new Audio(src);
-                    audio.oncanplaythrough = () => {
-                        if (scriptLines[currentIndex] !== item) {
-                            resolve(true);
-                            return;
-                        }
-                        resolvedAudioUrlCache.set(code, src);
+                    const url = candidates[idx++];
+                    const audio = new Audio();
+                    audio.preload = "auto";
+                    audio.onloadeddata = () => {
+                        resolvedAudioUrlCache.set(code, url);
                         currentAudioObj = audio;
                         audio.onended = () => {
                             waveEl.classList.add('hidden');
@@ -727,6 +728,7 @@
                         audio.play().then(() => resolve(true)).catch(() => resolve(false));
                     };
                     audio.onerror = () => tryNext();
+                    audio.src = encodeURI(url);
                     audio.load();
                 };
                 tryNext();
