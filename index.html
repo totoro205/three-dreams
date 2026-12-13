@@ -139,7 +139,7 @@
         <!-- 首頁右上角音樂開關 -->
         <button id="start-bgm-btn" onclick="toggleScreenBgm()" class="absolute top-5 right-5 z-20 px-3.5 py-1.5 rounded-full border border-amber-200/35 bg-slate-950/50 hover:bg-amber-500/25 backdrop-blur-md text-amber-100/90 text-xs sm:text-sm tracking-widest transition flex items-center gap-1.5">
             <span class="bgm-icon">🎵</span>
-            <span class="bgm-label">配樂：開</span>
+            <span class="bgm-label">點擊任意處開啟配樂</span>
         </button>
 
         <!-- 全版面背景影片（預設讀取 ./開頭 及常見副檔名） -->
@@ -451,7 +451,7 @@
 
         function initScreenBgmAudio() {
             if (screenBgmAudio) return;
-            const audio = new Audio(encodeURI("./音檔/123.MP3"));
+            const audio = new Audio(encodeURI("./音檔/123.mp3"));
             audio.loop = true;
             audio.volume = 0.55;
             audio.preload = "auto";
