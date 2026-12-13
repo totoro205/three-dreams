@@ -626,45 +626,81 @@
 
         const resolvedAudioUrlCache = new Map();
         const preloadingSet = new Set();
+        const preloadQueue = [];
+        let isQueueRunning = false;
+
+        // 依序排隊預載，避免同時發送太多請求互相搶頻寬（尤其是手機網路）
+        function enqueuePreload(type, code, highPriority = false) {
+            if (!code) return;
+            const key = `${type}:${code}`;
+            if (type === "i" && resolvedImageUrlCache.has(code)) return;
+            if (type === "a" && resolvedAudioUrlCache.has(code)) return;
+            if (preloadingSet.has(key)) return;
+
+            preloadingSet.add(key);
+            const task = { type, code, key };
+            if (highPriority) {
+                preloadQueue.unshift(task);
+            } else {
+                preloadQueue.push(task);
+            }
+            processPreloadQueue();
+        }
+
+        function processPreloadQueue() {
+            if (isQueueRunning || preloadQueue.length === 0) return;
+            isQueueRunning = true;
+            const task = preloadQueue.shift();
+
+            const done = () => {
+                preloadingSet.delete(task.key);
+                isQueueRunning = false;
+                // 間隔 120ms 再抓下一張，讓出頻寬給當下畫面與語音
+                setTimeout(processPreloadQueue, 120);
+            };
+
+            if (task.type === "i") {
+                const rawSrc = `./圖片/${task.code}.png`;
+                const img = new Image();
+                img.onload = () => {
+                    resolvedImageUrlCache.set(task.code, rawSrc);
+                    done();
+                };
+                img.onerror = done;
+                img.src = encodeURI(rawSrc);
+            } else {
+                const rawUrl = `./音檔/${task.code}.MP3`;
+                const probe = new Audio();
+                probe.preload = "auto";
+                probe.onloadeddata = () => {
+                    resolvedAudioUrlCache.set(task.code, rawUrl);
+                    done();
+                };
+                probe.onerror = done;
+                probe.src = encodeURI(rawUrl);
+                probe.load();
+            }
+        }
 
         // 預先下載 ./音檔/{code}.MP3 到瀏覽器快取
         function preloadAudioCode(code) {
-            if (!code || resolvedAudioUrlCache.has(code) || preloadingSet.has("a:" + code)) return;
-            preloadingSet.add("a:" + code);
-            const rawUrl = `./音檔/${code}.MP3`;
-            const probe = new Audio();
-            probe.preload = "auto";
-            probe.onloadeddata = () => {
-                resolvedAudioUrlCache.set(code, rawUrl);
-                preloadingSet.delete("a:" + code);
-            };
-            probe.onerror = () => preloadingSet.delete("a:" + code);
-            probe.src = encodeURI(rawUrl);
-            probe.load();
+            enqueuePreload("a", code, false);
         }
 
         // 預先下載 ./圖片/{code}.png 到瀏覽器快取
-        function preloadImageCode(code) {
-            if (!code || resolvedImageUrlCache.has(code) || preloadingSet.has("i:" + code)) return;
-            preloadingSet.add("i:" + code);
-            const rawSrc = `./圖片/${code}.png`;
-            const img = new Image();
-            img.onload = () => {
-                resolvedImageUrlCache.set(code, rawSrc);
-                preloadingSet.delete("i:" + code);
-            };
-            img.onerror = () => preloadingSet.delete("i:" + code);
-            img.src = encodeURI(rawSrc);
+        function preloadImageCode(code, highPriority = false) {
+            enqueuePreload("i", code, highPriority);
         }
 
-        // 預載從指定索引開始的未來 N 句（包含所有分支的圖片與音檔）
-        function preloadAheadFrom(startIndex, count = 8) {
+        // 預載從指定索引開始的未來 N 句（緊接的 3 句設為高優先）
+        function preloadAheadFrom(startIndex, count = 10) {
             if (typeof scriptLines === "undefined") return;
             const end = Math.min(scriptLines.length, startIndex + count);
             for (let i = startIndex; i < end; i++) {
                 const line = scriptLines[i];
                 if (!line) continue;
-                if (line.imageCode) preloadImageCode(line.imageCode);
+                const isUrgent = (i - startIndex) < 3;
+                if (line.imageCode) preloadImageCode(line.imageCode, isUrgent);
                 if (line.audioCode) preloadAudioCode(line.audioCode);
             }
         }
@@ -698,20 +734,32 @@
             const rawSrc = `./圖片/${code}.png`;
             const encodedSrc = encodeURI(rawSrc);
 
+            // 若已在快取中，零延遲直接顯示
+            if (resolvedImageUrlCache.has(code)) {
+                imgEl.src = encodedSrc;
+                imgEl.classList.remove('hidden', 'opacity-0');
+                if (loadingPill) loadingPill.classList.add('hidden');
+                return Promise.resolve(true);
+            }
+
+            // 尚未在快取中：顯示載入小提示，並直接由目標 img 元件下載顯示（省去雙重下載等待）
+            if (loadingPill) loadingPill.classList.remove('hidden');
+
             return new Promise((resolve) => {
-                const tester = new Image();
-                tester.onload = () => {
+                imgEl.onload = () => {
                     resolvedImageUrlCache.set(code, rawSrc);
                     if (activeImageCode === code) {
-                        imgEl.src = encodedSrc;
                         imgEl.classList.remove('hidden');
                         requestAnimationFrame(() => imgEl.classList.remove('opacity-0'));
                         if (loadingPill) loadingPill.classList.add('hidden');
                     }
                     resolve(true);
                 };
-                tester.onerror = () => resolve(false);
-                tester.src = encodedSrc;
+                imgEl.onerror = () => {
+                    if (loadingPill) loadingPill.classList.add('hidden');
+                    resolve(false);
+                };
+                imgEl.src = encodedSrc;
             });
         }
 
@@ -2362,7 +2410,7 @@
             activeImageCode = null;
             storyState = { choice3: "B" };
             renderCurrentLine();
-            preloadAheadFrom(1, 5);
+            preloadAheadFrom(1, 14);
         }
 
         function closeEndingAndJump(sceneKey, toastLabel) {
@@ -2435,7 +2483,7 @@
 
         window.onload = function () {
             startScreenBgm();
-            setTimeout(() => preloadAheadFrom(0, 4), 1200);
+            setTimeout(() => preloadAheadFrom(0, 16), 800);
         };
     </script>
 </body>
