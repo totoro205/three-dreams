@@ -464,20 +464,6 @@
             screenBgmAudio = audio;
             audio.load();
         }
-                audio.src = encodeURI(candidates[idx++]);
-                audio.load();
-            };
-
-            audio.onloadeddata = () => {
-                screenBgmUsingFile = true;
-                if (screenBgmEnabled && isScreenBgmActive && audio.paused) {
-                    audio.play().catch(() => {});
-                }
-            };
-            audio.onerror = () => tryNext();
-            screenBgmAudio = audio;
-            tryNext();
-        }
 
         async function startAmbientPentatonicLoop() {
             if (screenBgmTimer) return;
@@ -2376,6 +2362,7 @@
             activeImageCode = null;
             storyState = { choice3: "B" };
             renderCurrentLine();
+            preloadAheadFrom(1, 5);
         }
 
         function closeEndingAndJump(sceneKey, toastLabel) {
@@ -2448,7 +2435,7 @@
 
         window.onload = function () {
             startScreenBgm();
-            preloadAheadFrom(0, 12);
+            setTimeout(() => preloadAheadFrom(0, 4), 1200);
         };
     </script>
 </body>
