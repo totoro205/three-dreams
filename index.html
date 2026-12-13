@@ -143,12 +143,7 @@
         </button>
 
         <!-- 全版面背景影片（預設讀取 ./開頭 及常見副檔名） -->
-        <video id="start-bg-video" autoplay loop muted playsinline class="absolute inset-0 w-full h-full object-cover opacity-90">
-            <source src="./開頭.mp4" type="video/mp4">
-            <source src="./開頭.mov" type="video/quicktime">
-            <source src="./開頭.webm" type="video/webm">
-            <source src="./開頭">
-        </video>
+        <video id="start-bg-video" autoplay loop muted playsinline preload="auto" src="./開頭.mp4" class="absolute inset-0 w-full h-full object-cover opacity-90"></video>
         <!-- 針對雲海奇峰畫面優化的柔和暗角遮罩，確保白霧背景下的文字依然清晰 -->
         <div class="absolute inset-0 bg-gradient-to-b from-slate-950/65 via-slate-900/45 to-slate-950/80 pointer-events-none"></div>
 
@@ -179,12 +174,7 @@
             <span class="bgm-label">配樂：開</span>
         </button>
 
-        <video id="ending-bg-video" autoplay loop muted playsinline class="absolute inset-0 w-full h-full object-cover opacity-80">
-            <source src="./開頭.mp4" type="video/mp4">
-            <source src="./開頭.mov" type="video/quicktime">
-            <source src="./開頭.webm" type="video/webm">
-            <source src="./開頭">
-        </video>
+        <video id="ending-bg-video" autoplay loop muted playsinline preload="auto" src="./開頭.mp4" class="absolute inset-0 w-full h-full object-cover opacity-80"></video>
         <div class="absolute inset-0 bg-gradient-to-b from-slate-950/70 via-slate-900/55 to-slate-950/85 pointer-events-none"></div>
         <div class="relative z-10 flex flex-col items-center text-center px-6 max-w-3xl space-y-6">
             <h2 class="font-lishu text-3xl sm:text-5xl font-bold tracking-[0.28em] text-white drop-shadow-[0_4px_20px_rgba(0,0,0,0.9)]">
@@ -359,38 +349,18 @@
 
         function initGameBgmAudio() {
             if (gameBgmAudio) return;
-            const candidates = [
-                "./音檔/124.mp3",
-                "./音檔/124.MP3",
-                "./音檔/124.m4a",
-                "./音檔/124.M4A",
-                "./音檔/124.wav",
-                "./音檔/124.ogg",
-                "./音檔/124"
-            ];
-            let idx = 0;
-            const audio = new Audio();
+            const audio = new Audio(encodeURI("./音檔/124.MP3"));
             audio.loop = true;
             audio.volume = 0.4;
-
-            const tryNext = () => {
-                if (idx >= candidates.length) {
-                    gameBgmUsingFile = false;
-                    return;
-                }
-                audio.src = encodeURI(candidates[idx++]);
-                audio.load();
-            };
-
+            audio.preload = "auto";
             audio.onloadeddata = () => {
                 gameBgmUsingFile = true;
                 if (audioEnabled && !isScreenBgmActive && audio.paused) {
                     audio.play().catch(() => {});
                 }
             };
-            audio.onerror = () => tryNext();
             gameBgmAudio = audio;
-            tryNext();
+            audio.load();
         }
 
         function startGameBgm() {
@@ -481,25 +451,19 @@
 
         function initScreenBgmAudio() {
             if (screenBgmAudio) return;
-            const candidates = [
-                "./音檔/123.mp3",
-                "./音檔/123.MP3",
-                "./音檔/123.m4a",
-                "./音檔/123.M4A",
-                "./音檔/123.wav",
-                "./音檔/123.ogg",
-                "./音檔/123"
-            ];
-            let idx = 0;
-            const audio = new Audio();
+            const audio = new Audio(encodeURI("./音檔/123.MP3"));
             audio.loop = true;
             audio.volume = 0.55;
-
-            const tryNext = () => {
-                if (idx >= candidates.length) {
-                    screenBgmUsingFile = false;
-                    return;
+            audio.preload = "auto";
+            audio.onloadeddata = () => {
+                screenBgmUsingFile = true;
+                if (screenBgmEnabled && isScreenBgmActive && audio.paused) {
+                    audio.play().catch(() => {});
                 }
+            };
+            screenBgmAudio = audio;
+            audio.load();
+        }
                 audio.src = encodeURI(candidates[idx++]);
                 audio.load();
             };
@@ -675,55 +639,67 @@
         }
 
         const resolvedAudioUrlCache = new Map();
-        let detectedAudioExt = null;
-        let detectedImageExt = null;
+        const preloadingSet = new Set();
+
+        // 預先下載 ./音檔/{code}.MP3 到瀏覽器快取
+        function preloadAudioCode(code) {
+            if (!code || resolvedAudioUrlCache.has(code) || preloadingSet.has("a:" + code)) return;
+            preloadingSet.add("a:" + code);
+            const rawUrl = `./音檔/${code}.MP3`;
+            const probe = new Audio();
+            probe.preload = "auto";
+            probe.onloadeddata = () => {
+                resolvedAudioUrlCache.set(code, rawUrl);
+                preloadingSet.delete("a:" + code);
+            };
+            probe.onerror = () => preloadingSet.delete("a:" + code);
+            probe.src = encodeURI(rawUrl);
+            probe.load();
+        }
+
+        // 預先下載 ./圖片/{code}.png 到瀏覽器快取
+        function preloadImageCode(code) {
+            if (!code || resolvedImageUrlCache.has(code) || preloadingSet.has("i:" + code)) return;
+            preloadingSet.add("i:" + code);
+            const rawSrc = `./圖片/${code}.png`;
+            const img = new Image();
+            img.onload = () => {
+                resolvedImageUrlCache.set(code, rawSrc);
+                preloadingSet.delete("i:" + code);
+            };
+            img.onerror = () => preloadingSet.delete("i:" + code);
+            img.src = encodeURI(rawSrc);
+        }
+
+        // 預載從指定索引開始的未來 N 句（包含所有分支的圖片與音檔）
+        function preloadAheadFrom(startIndex, count = 8) {
+            if (typeof scriptLines === "undefined") return;
+            const end = Math.min(scriptLines.length, startIndex + count);
+            for (let i = startIndex; i < end; i++) {
+                const line = scriptLines[i];
+                if (!line) continue;
+                if (line.imageCode) preloadImageCode(line.imageCode);
+                if (line.audioCode) preloadAudioCode(line.audioCode);
+            }
+        }
 
         function tryPlayLocalAudioCode(code, item, waveEl) {
-            const trimmedCode = String(parseInt(code, 10));
-            const codeVariants = trimmedCode !== code && !isNaN(parseInt(code, 10)) ? [code, trimmedCode] : [code];
-            const defaultExts = [".mp3", ".MP3", ".m4a", ".M4A", ".wav", ".WAV", ".ogg", ""];
-            const orderedExts = detectedAudioExt
-                ? [detectedAudioExt, ...defaultExts.filter(e => e !== detectedAudioExt)]
-                : defaultExts;
-
-            const generatedCandidates = [];
-            codeVariants.forEach(c => {
-                orderedExts.forEach(ext => {
-                    generatedCandidates.push(`./音檔/${c}${ext}`);
-                });
-            });
-            const candidates = resolvedAudioUrlCache.has(code)
-                ? [resolvedAudioUrlCache.get(code)]
-                : generatedCandidates;
-
+            const url = `./音檔/${code}.MP3`;
             return new Promise((resolve) => {
-                let idx = 0;
-                const tryNext = () => {
-                    if (idx >= candidates.length) {
-                        resolve(false);
-                        return;
-                    }
-                    const url = candidates[idx++];
-                    const audio = new Audio();
-                    audio.preload = "auto";
-                    audio.onloadeddata = () => {
-                        resolvedAudioUrlCache.set(code, url);
-                        if (!detectedAudioExt) {
-                            const dotIdx = url.lastIndexOf(".");
-                            if (dotIdx > 6) detectedAudioExt = url.slice(dotIdx);
-                        }
-                        currentAudioObj = audio;
-                        audio.onended = () => {
-                            waveEl.classList.add('hidden');
-                            waveEl.classList.remove('flex');
-                        };
-                        audio.play().then(() => resolve(true)).catch(() => resolve(false));
+                const audio = new Audio();
+                audio.preload = "auto";
+                audio.onloadeddata = () => {
+                    resolvedAudioUrlCache.set(code, url);
+                    currentAudioObj = audio;
+                    audio.onended = () => {
+                        waveEl.classList.add('hidden');
+                        waveEl.classList.remove('flex');
                     };
-                    audio.onerror = () => tryNext();
-                    audio.src = encodeURI(url);
-                    audio.load();
+                    audio.play().then(() => resolve(true)).catch(() => resolve(false));
                 };
-                tryNext();
+                audio.onerror = () => resolve(false);
+                audio.src = encodeURI(url);
+                audio.load();
             });
         }
 
@@ -733,42 +709,23 @@
         const resolvedImageUrlCache = new Map();
 
         function loadLocalImageByCode(code, imgEl, loadingPill) {
-            const defaultExts = [".png", ".PNG", ".jpg", ".JPG", ".jpeg", ".JPEG", ".webp", ""];
-            const orderedExts = detectedImageExt
-                ? [detectedImageExt, ...defaultExts.filter(e => e !== detectedImageExt)]
-                : defaultExts;
-            const candidates = resolvedImageUrlCache.has(code)
-                ? [resolvedImageUrlCache.get(code)]
-                : orderedExts.map(ext => `./圖片/${code}${ext}`);
+            const rawSrc = `./圖片/${code}.png`;
+            const encodedSrc = encodeURI(rawSrc);
 
             return new Promise((resolve) => {
-                let idx = 0;
-                const tryNext = () => {
-                    if (idx >= candidates.length) {
-                        resolve(false);
-                        return;
+                const tester = new Image();
+                tester.onload = () => {
+                    resolvedImageUrlCache.set(code, rawSrc);
+                    if (activeImageCode === code) {
+                        imgEl.src = encodedSrc;
+                        imgEl.classList.remove('hidden');
+                        requestAnimationFrame(() => imgEl.classList.remove('opacity-0'));
+                        if (loadingPill) loadingPill.classList.add('hidden');
                     }
-                    const rawSrc = candidates[idx++];
-                    const encodedSrc = encodeURI(rawSrc);
-                    const tester = new Image();
-                    tester.onload = () => {
-                        resolvedImageUrlCache.set(code, rawSrc);
-                        if (!detectedImageExt) {
-                            const dotIdx = rawSrc.lastIndexOf(".");
-                            if (dotIdx > 6) detectedImageExt = rawSrc.slice(dotIdx);
-                        }
-                        if (activeImageCode === code) {
-                            imgEl.src = encodedSrc;
-                            imgEl.classList.remove('hidden');
-                            requestAnimationFrame(() => imgEl.classList.remove('opacity-0'));
-                            if (loadingPill) loadingPill.classList.add('hidden');
-                        }
-                        resolve(true);
-                    };
-                    tester.onerror = () => tryNext();
-                    tester.src = encodedSrc;
+                    resolve(true);
                 };
-                tryNext();
+                tester.onerror = () => resolve(false);
+                tester.src = encodedSrc;
             });
         }
 
@@ -2163,6 +2120,7 @@
             }
 
             loadSceneImage(item.scene, item.imageCode || null);
+            preloadAheadFrom(currentIndex + 1, 8);
 
             if (item.blackout) triggerBlackout();
             if (item.whiteout) triggerWhiteout();
@@ -2490,6 +2448,7 @@
 
         window.onload = function () {
             startScreenBgm();
+            preloadAheadFrom(0, 12);
         };
     </script>
 </body>
